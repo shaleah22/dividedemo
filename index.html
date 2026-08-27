@@ -1,0 +1,3160 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long Division Drill — Mixed Set of 13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     Design: a math worksheet on graph paper.
+     Ink for the work, one violet accent for whatever is live,
+     pencil-crimson reserved for corrections, teal for "right".
+     ============================================================ */
+  :root{
+    --ground:#DBE2EA;  --paper:#FFFFFF;  --panel:#F4F7FA;
+    --ink:#16222E;     --ink-soft:#5C6C7C; --ink-faint:#96A4B2;
+    --rule:#2C4054;    --line:#DFE6ED;
+    --accent:#5B4BD6;  --accent-soft:#EFEDFD;
+    --ok:#0E8074;      --ok-soft:#E3F4F1;  --ok-line:#BCE2DB;
+    --pencil:#C42D4D;  --pencil-soft:#FCEAEF;
+    --amber:#8A5A08;   --amber-soft:#FDF4E1; --amber-line:#EFDCB4;
+    /* the step highlight: a marker stripe that has to survive a projector */
+    --hl-fill:#F7D77F;  --hl-ring:#C89A3A;    --hl-ink:#5C3A04;
+    --mono:'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  /* plain round zeros everywhere: no dot, no slash */
+  body, input, button { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "zero" 0, "ss01" 0, "ss02" 0; }
+
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background-color: var(--ground);
+    /* faint quadrille, like the paper this work belongs on */
+    background-image:
+      linear-gradient(rgba(22,34,46,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,34,46,.05) 1px, transparent 1px);
+    background-size: 26px 26px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 8px 14px 10px;
+  }
+  .container {
+    background: var(--paper);
+    padding: 10px 22px 12px;
+    border: 1px solid rgba(22,34,46,.10);
+    border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(22,34,46,.06), 0 14px 40px -14px rgba(22,34,46,.22);
+    text-align: center;
+    max-width: 1500px;
+    width: 100%;
+  }
+
+  /* ---- top bar ---- */
+  .topbar {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px; margin-bottom: 10px;
+  }
+  .stats { display: flex; gap: 22px; align-items: center; }
+  .stats > span {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font: 600 0.64rem var(--sans); letter-spacing: .11em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .stats b { font: 700 1.15rem var(--mono); color: var(--ink); letter-spacing: -.01em; }
+  .stats > span:nth-child(2) b { color: var(--ok); }
+  .ghost-btn {
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft);
+    padding: 8px 15px; border-radius: 10px;
+    font: 600 0.8rem var(--sans); cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---- the problem, the progress, the question ---- */
+  .problem-indicator {
+    font: 700 clamp(1.35rem, 2.6vw, 1.8rem)/1.15 var(--mono);
+    color: var(--ink); letter-spacing: -.015em; margin-bottom: 4px;
+  }
+  .step-counter {
+    font: 600 0.68rem var(--sans); letter-spacing: .13em;
+    text-transform: uppercase; color: var(--ink-faint); margin-bottom: 4px;
+  }
+  .progress-rail {
+    height: 3px; width: 100%; max-width: 460px; margin: 0 auto 7px;
+    background: var(--line); border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0; background: var(--accent); border-radius: 999px;
+    transition: width .32s cubic-bezier(.4,0,.2,1);
+  }
+
+  .drill-layout { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  .prompt-text {
+    font: 600 clamp(1.02rem, 1.7vw, 1.28rem)/1.42 var(--sans);
+    color: var(--ink); min-height: 2.84em; max-width: 860px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    flex-wrap: wrap; gap: 0 .5em;
+  }
+
+  /* ---- DIVIDE / MULTIPLY / SUBTRACT / BRING DOWN ----
+     The four steps of the algorithm, named every single time, in a colour
+     that stays the same for that step for the whole round. This is the
+     vocabulary they are supposed to walk out of the year with. */
+  .step-tag {
+    display: inline-block; flex: 0 0 auto;
+    font: 700 clamp(.82rem, 1.25vw, .98rem)/1 var(--sans);
+    letter-spacing: .07em; text-transform: uppercase;
+    padding: .42em .68em .38em; border-radius: 8px;
+    border: 1.5px solid currentColor;
+    vertical-align: baseline;
+  }
+  .tag-divide   { color: #5B4BD6; background: #EFEDFD; }
+  .tag-multiply { color: #A9540A; background: #FDF0E1; }
+  .tag-subtract { color: #B01D57; background: #FCE9F0; }
+  .tag-bring    { color: #0B6E85; background: #E2F2F7; }
+
+  /* ---- the work itself ---- */
+  .measure-host { position: absolute; left: -99999px; top: 0; visibility: hidden; pointer-events: none; }
+  .work-wrap {
+    position: relative; width: 100%; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 18px; padding: 14px 12px;
+  }
+  /* the division gets everything except the reserved side-work column */
+  .work-stage { position: relative; line-height: 0; text-align: center; margin-right: 184px; }
+  .work-area {
+    font-size: 1.7rem; font-family: var(--mono); color: var(--ink); line-height: 1.2;
+    display: inline-block; transform-origin: top center;
+  }
+
+  /* ---- side work: the multiples of the divisor, worked out by hand ----
+     Absolutely positioned so this column can grow all problem long without
+     ever changing the size the work area was measured for. */
+  .scratch {
+    position: absolute; top: 12px; right: 12px; bottom: 12px; width: 170px;
+    line-height: 1.35; text-align: left; overflow-y: auto; overflow-x: hidden;
+    border-left: 1px dashed #C6D0DA; padding-left: 13px;
+  }
+  .scratch-head {
+    font: 600 0.6rem var(--sans); letter-spacing: .13em; text-transform: uppercase;
+    color: var(--ink-faint); margin-bottom: 7px;
+  }
+  .sc-list { display: flex; flex-direction: column; gap: 4px; }
+  .sc-empty { font: 500 0.74rem/1.4 var(--sans); color: var(--ink-faint); }
+  .sc-row {
+    display: flex; align-items: center; gap: 5px;
+    font: 600 0.98rem var(--mono); color: var(--ink-soft);
+    padding: 2px 5px; border-radius: 7px;
+  }
+  .sc-row .sc-eq { color: var(--ink-faint); }
+  .sc-row .sc-val { color: var(--ink); }
+  /* the fact currently under discussion */
+  .sc-row.on { background: var(--hl-fill); box-shadow: inset 0 0 0 2px var(--hl-ring); color: var(--hl-ink); }
+  .sc-row.on .sc-eq, .sc-row.on .sc-val { color: var(--hl-ink); }
+  .sc-row.v-high { background: var(--pencil-soft); box-shadow: inset 0 0 0 2px var(--pencil); color: var(--pencil); }
+  .sc-row.v-high .sc-eq, .sc-row.v-high .sc-val { color: var(--pencil); }
+  .sc-row.v-low  { background: var(--amber-soft); box-shadow: inset 0 0 0 2px var(--amber-line); color: var(--amber); }
+  .sc-row.v-low .sc-eq, .sc-row.v-low .sc-val { color: var(--amber); }
+  .sc-row.v-fit  { background: var(--ok-soft); box-shadow: inset 0 0 0 2px var(--ok-line); color: var(--ok); }
+  .sc-row.v-fit .sc-eq, .sc-row.v-fit .sc-val { color: var(--ok); }
+  /* ---- the multiplication, written vertically, the way it is on paper ---- */
+  .vmult { margin: 0 0 11px; }
+  .vm-table { border-collapse: collapse; font-family: var(--mono); margin: 0 auto 0 2px; }
+  .vm-table td {
+    width: 22px; height: 21px; padding: 0; text-align: center; vertical-align: middle;
+    font: 600 1rem var(--mono); color: var(--ink);
+  }
+  .vm-table tr.vm-carry-row td { height: 18px; vertical-align: bottom; }
+  .vm-table tr.vm-rule-row td { height: 5px; padding: 0; }
+  .vm-rule { display: block; width: 100%; border-bottom: 2px solid var(--rule); }
+  .vm-sign { color: var(--ink-soft); font-weight: 600; }
+  /* a carry is pencil work: small, above the column it will be added into */
+  .vm-carry {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 17px; height: 16px; border-radius: 4px;
+    font: 700 .7rem var(--mono); color: var(--pencil);
+    background: var(--pencil-soft); box-shadow: inset 0 0 0 1.5px var(--pencil);
+  }
+  .vm-input {
+    width: 20px; height: 20px; text-align: center; padding: 0;
+    font: 700 .95rem var(--mono); color: var(--ink);
+    border: 2px solid var(--accent); border-radius: 5px; outline: none; background: var(--paper);
+  }
+  /* fills exactly the columns it spans, so the digits above stay aligned */
+  .vm-input.wide { width: 100%; }
+  .vm-input:focus { box-shadow: 0 0 0 3px rgba(91,75,214,.22); }
+  .vm-input.bad { border-color: var(--pencil); box-shadow: 0 0 0 3px rgba(196,45,77,.18); }
+  /* the empty carry box, waiting to be filled */
+  .vm-cinput {
+    width: 17px; height: 16px; text-align: center; padding: 0;
+    font: 700 .7rem var(--mono); color: var(--pencil);
+    border: 2px solid var(--pencil); border-radius: 4px; outline: none; background: var(--paper);
+  }
+  .vm-cinput:focus { box-shadow: 0 0 0 3px rgba(196,45,77,.20); }
+  .vm-cinput.bad { background: var(--pencil-soft); }
+
+  /* a guess is written in pencil until it has been tested, then it settles */
+  .ld-table tr td.ld-try { color: var(--pencil); font-weight: 700; }
+  .ld-table tr td.ld-set { color: var(--ok); font-weight: 700; }
+
+  .ld-table { display: inline-table; font-family: var(--mono); text-align: left; border-collapse: collapse; margin: 0 auto; color: var(--ink); }
+  .ld-table tr td { padding: 0; margin: 0; text-align: center; width: 34px; height: 34px; vertical-align: middle; color: var(--ink); }
+  .ld-divisor { text-align: right; padding-right: 9px !important; white-space: nowrap; }
+  .ld-house-top { border-top: 2.5px solid var(--rule); }
+  .ld-house-left { border-left: 2.5px solid var(--rule); padding-left: 9px !important; }
+  /* the curved shoulder of a hand-drawn division house */
+  .ld-house-top.ld-house-left { border-top-left-radius: 11px; }
+  .ld-line-row td { height: 6px !important; vertical-align: top !important; }
+  .ld-line { border-bottom: 2.5px solid var(--rule); width: 100%; display: block; }
+  /* The digits this step is asking about. This has to read at a glance from
+     the back of a room, so it is the warm marker colour, not a tint of the
+     panel it sits on. */
+  .ld-table td.hl {
+    background-color: var(--hl-fill);
+    box-shadow: inset 0 0 0 2px var(--hl-ring);
+    border-radius: 6px;
+    color: var(--hl-ink);
+    font-weight: 700;
+    animation: hlIn .18s ease-out;
+  }
+  .ld-table td.hl .ld-digit, .ld-table td.hl .qd { color: var(--hl-ink); }
+  @keyframes hlIn { from { background-color: transparent; box-shadow: inset 0 0 0 2px transparent; } }
+  /* the answer being built, in the live colour */
+  .ld-quot { color: var(--accent); font-weight: 700; }
+
+  /* ---- setup step: drag the numbers into the house ---- */
+  .setup-table td { width: auto !important; height: 66px !important; }
+  .slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 172px; height: 52px; padding: 0 14px;
+    border: 2px dashed #C2CCD7; border-radius: 12px; background: var(--paper);
+    color: var(--ink-faint); font-family: var(--mono); font-size: 1.35rem;
+    cursor: pointer; user-select: none; transition: background .14s, border-color .14s, color .14s;
+  }
+  .slot .slot-label { font: 600 .7rem var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+  .slot.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .slot.filled { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+  .slot.bad { border-style: solid; border-color: var(--pencil); background: var(--pencil-soft); color: var(--pencil); }
+  .tray-hint { font: 500 .82rem var(--sans); color: var(--ink-faint); max-width: 620px; }
+
+  /* ---- numbers dragged straight out of the problem statement ---- */
+  .dnum {
+    display: inline-block; padding: 0 .18em; border-radius: 9px; -webkit-user-select: none; user-select: none;
+    transition: background .14s, color .14s, opacity .18s, box-shadow .14s;
+  }
+  .dnum.grabbable {
+    cursor: grab; background: var(--accent-soft); color: var(--accent);
+    box-shadow: inset 0 0 0 2px rgba(91,75,214,.34);
+  }
+  .dnum.grabbable:hover { background: var(--accent); color: #fff; box-shadow: none; }
+  .dnum.grabbable:active { cursor: grabbing; }
+  .dnum.sel { background: var(--accent); color: #fff; box-shadow: none; }
+  .dnum.used { opacity: .22; background: transparent; color: var(--ink); box-shadow: none; cursor: default; }
+  .op { color: var(--ink-faint); margin: 0 .12em; }
+
+  /* ---- the vertical fraction in the header ---- */
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.02; }
+  .problem-indicator .frac { font-size: .8em; }   /* a stacked fraction is three lines tall; keep it from eating the screen */
+  .frac-bar { display: block; align-self: stretch; height: 3px; min-width: 1.5em; background: var(--ink); border-radius: 2px; margin: 5px 0; }
+  .frac-eq { display: inline-flex; align-items: center; gap: .1em; }
+
+  /* ---- the repeating-decimal bar ---- */
+  .qd { display: block; width: 100%; text-align: center; }
+  .barcell { -webkit-user-select: none; user-select: none; }
+  .barcell:not(.barred) { cursor: pointer; touch-action: none; }
+  .barcell.sel .qd { box-shadow: inset 0 3px 0 0 var(--pencil); }
+  .barcell.barred .qd { box-shadow: inset 0 3px 0 0 var(--accent); }
+  .barcell.vanish { opacity: 0; transition: opacity .45s ease; }
+  .ov { text-decoration: overline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+  .sign-btn-alt { background-color: var(--accent); }
+  .sign-btn-alt:hover { background-color: #4A3CBE; }
+  .sign-btn-neutral { background-color: var(--ink-soft); }
+  .sign-btn-neutral:hover { background-color: #47576A; }
+  /* the two rounding candidates: identical styling, digits in the same
+     monospace the work is written in, so the choice is read not guessed */
+  .sign-btn-num {
+    background-color: var(--rule);
+    font-family: var(--mono); font-size: 1.3rem; letter-spacing: .04em;
+    min-width: 8.5ch;
+  }
+  .sign-btn-num:hover { background-color: #1E3145; }
+
+  /* ---- decimal point loop animation ---- */
+  .anim-wrap { display: inline-block; padding-bottom: 52px; }
+  .char-grid { display: inline-flex; position: relative; }
+  .char-cell {
+    display: inline-flex; justify-content: center; align-items: center;
+    width: 34px; height: 40px; position: relative;
+  }
+  .char-cell.added { color: var(--ok); }
+  .arc-svg { position: absolute; bottom: -32px; left: 0; height: 34px; overflow: visible; pointer-events: none; }
+  .arc-path {
+    fill: none; stroke: var(--pencil); stroke-width: 2.5; stroke-linecap: round;
+    stroke-dasharray: 160; stroke-dashoffset: 160;
+    animation: drawArc 0.34s ease forwards;
+  }
+  @keyframes drawArc { to { stroke-dashoffset: 0; } }
+  .arc-arrow { fill: var(--pencil); opacity: 0; animation: fadeInArrow 0.12s ease forwards; }
+  @keyframes fadeInArrow { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .arc-path, .arc-arrow { animation-duration: 0.01s; }
+    .progress-fill { transition: none; }
+    .sign-btn:hover, .next-btn:hover { transform: none; }
+  }
+
+  /* ---- regrouping, written above the crossed-out digit ----
+     The row is tall enough that the new value sits in clear air above the
+     digit it replaces: a mark that touches the number underneath is a mark
+     the student cannot read while subtracting. */
+  .ld-table tr.ld-tall td { height: 68px; vertical-align: bottom; padding-bottom: 4px !important; }
+  .ld-mark-cell { position: relative; }
+  .ld-mark {
+    position: absolute; top: 2px; left: 0; right: 0;
+    font-size: 0.58em; line-height: 1.1; color: var(--pencil);
+    white-space: nowrap; font-weight: 700;
+  }
+  /* a chain of regroups in one column has to shrink to stay in its own lane */
+  .ld-mark.long { font-size: 0.44em; }
+  .ld-mark .old { text-decoration: line-through; opacity: .45; margin-right: 3px; }
+  .ld-digit { display: inline-block; }
+  .struck { text-decoration: line-through; opacity: .45; }
+  .mark-input {
+    width: 34px; height: 24px; font-size: 0.92rem; text-align: center;
+    border: 2px solid var(--pencil); border-radius: 6px; outline: none; background: var(--paper);
+    font-family: var(--mono); padding: 0; color: var(--ink); font-weight: 700;
+    vertical-align: middle;
+  }
+  .mark-input:focus { box-shadow: 0 0 0 3px rgba(196,45,77,.20); }
+
+  /* ---- inputs ---- */
+  .grid-input {
+    height: 32px; font-size: 1.3rem; text-align: center;
+    border: 2px solid var(--accent); border-radius: 7px; outline: none;
+    background: var(--paper); font-family: var(--mono); padding: 0; margin: 0;
+    color: var(--ink); font-weight: 600;
+  }
+  .general-input {
+    padding: 6px; font-size: 1.35rem; width: 180px; height: 52px; text-align: center;
+    border: 2px solid var(--accent); border-radius: 11px; outline: none; background: var(--paper);
+    box-shadow: 0 2px 7px rgba(91,75,214,.13); font-family: var(--mono);
+    color: var(--ink); font-weight: 600;
+  }
+  .grid-input:focus, .general-input:focus { box-shadow: 0 0 0 3px rgba(91,75,214,.22); }
+
+  .input-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 30px; width: 100%; }
+  .feedback { font: 600 0.96rem/1.4 var(--sans); min-height: 22px; max-width: 780px; }
+  .error { color: var(--pencil); }
+  .success { color: var(--ok); }
+  .hint-line {
+    color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-line);
+    border-radius: 11px; padding: 10px 15px; max-width: 780px;
+    font: 600 0.9rem/1.45 var(--sans);
+  }
+
+  .sign-btn {
+    padding: 12px 28px; font: 700 1.15rem var(--sans); color: #fff;
+    border: none; border-radius: 12px; cursor: pointer;
+    box-shadow: 0 2px 7px rgba(22,34,46,.16);
+    transition: transform .12s, box-shadow .12s, background .12s;
+  }
+  .sign-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(22,34,46,.20); }
+  .sign-btn-pos { background-color: var(--ok); }
+  .sign-btn-pos:hover { background-color: #0B6D63; }
+  .sign-btn-neg { background-color: var(--pencil); }
+  .sign-btn-neg:hover { background-color: #A82340; }
+  .button-group { display: flex; gap: 16px; justify-content: center; }
+
+  /* ---- demo mode bar ---- */
+  .demo-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 9px 14px; background: var(--rule); color: #fff;
+    box-shadow: 0 -3px 14px rgba(22,34,46,.26);
+  }
+  .demo-flag {
+    font: 800 .78rem var(--sans); letter-spacing: .12em;
+    background: var(--hl-fill); color: var(--hl-ink);
+    padding: .34em .6em; border-radius: 6px;
+  }
+  .demo-btn {
+    font: 700 .88rem var(--sans); color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.34);
+    padding: .44em .8em; border-radius: 8px;
+  }
+  .demo-btn:hover { background: rgba(255,255,255,.26); }
+  .demo-btn.on { background: var(--hl-fill); color: var(--hl-ink); border-color: var(--hl-ring); }
+  .demo-keys { font: 500 .8rem var(--sans); color: rgba(255,255,255,.72); margin-left: auto; }
+  .demo-slot {
+    font: 600 .8rem var(--sans); color: var(--hl-fill);
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  /* the button the demo pressed, so a class can see which one was chosen */
+  .sign-btn.demo-picked {
+    box-shadow: 0 0 0 4px var(--hl-fill), 0 0 0 6px var(--hl-ring);
+    transform: translateY(-1px);
+  }
+  body.demo-on { padding-bottom: 62px; }
+  /* nothing is typed in demo mode, so the empty boxes should not look live */
+  body.demo-on .grid-input, body.demo-on .general-input { opacity: .55; }
+  @media (max-width: 700px){ .demo-keys { display: none; } }
+
+  /* A one-digit divisor means every product is a single known fact, so the
+     side column is not earned: it disappears and the division takes the room. */
+  .work-wrap.no-side .work-stage { margin-right: 0; }
+  .work-wrap.no-side .scratch { display: none; }
+
+  /* enough room in the side column for a vertical multiplication to sit
+     fully visible above the facts already found */
+  @media (min-width: 641px) { .work-wrap { min-height: 150px; } }
+
+  .ans-final {
+    color: var(--ok); background: var(--ok-soft); border: 1px solid var(--ok-line);
+    padding: 2px 12px; border-radius: 10px; margin-left: .1em;
+  }
+  .next-btn {
+    background: var(--accent); color: #fff; border: none; padding: 13px 30px;
+    font: 700 1.02rem var(--sans); border-radius: 12px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(91,75,214,.30);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .next-btn:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(91,75,214,.34); }
+  .tiny { color: var(--ink-faint); font: 500 0.78rem var(--sans); }
+
+  /* ---- the round header, where the level tabs used to be ---- */
+  .drill-title {
+    font: 700 0.98rem var(--sans); color: var(--ink); letter-spacing: -.01em;
+    display: flex; align-items: baseline; gap: 9px;
+  }
+  .drill-title span {
+    font: 600 0.64rem var(--sans); letter-spacing: .11em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+
+  /* ---- end-of-round submission ---- */
+  .submit-card {
+    display: none; text-align: left;
+    max-width: 620px; margin: 6px auto 4px; padding: 26px 26px 22px;
+    background: var(--paper); border: 2px solid var(--ok); border-radius: 16px;
+  }
+  .submit-card h2 { margin: 0 0 6px; font: 700 1.42rem var(--sans); color: var(--ok); letter-spacing: -.015em; }
+  .submit-card p  { margin: 0; font: 500 0.95rem var(--sans); color: var(--ink-soft); }
+  .recap {
+    display: flex; gap: 26px; flex-wrap: wrap;
+    margin: 16px 0 20px; padding: 13px 0;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .recap > div {
+    display: flex; flex-direction: column; gap: 3px;
+    font: 600 0.62rem var(--sans); letter-spacing: .11em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .recap b { font: 700 1.3rem var(--mono); color: var(--ink); letter-spacing: -.01em; }
+  .recap b.good { color: var(--ok); }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; margin-bottom: 4px; font: 600 0.78rem var(--sans); color: var(--ink-soft); }
+  .field input {
+    display: block; width: 100%; max-width: 400px;
+    font: 500 1.02rem var(--sans); color: var(--ink);
+    padding: 10px 12px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); background: var(--paper); }
+  .submit-btn {
+    margin-top: 6px; background: var(--ok); color: #fff; border: none;
+    padding: 13px 24px; border-radius: 11px;
+    font: 700 1rem var(--sans); cursor: pointer;
+    box-shadow: 0 4px 12px rgba(14,128,116,.28);
+  }
+  .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(14,128,116,.34); }
+  /* ---- the name boxes: students keep swapping these two ---- */
+  .name-warning {
+    margin: 2px 0 18px; padding: 12px 15px;
+    background: var(--hl-fill); border: 2px solid var(--hl-ring);
+    border-radius: 12px; color: var(--hl-ink);
+    font: 600 0.92rem/1.5 var(--sans);
+  }
+  .name-warning b { font-weight: 800; }
+  .field label .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; margin-right: 7px; border-radius: 50%;
+    background: var(--ink); color: #fff; font: 700 0.72rem var(--mono);
+    vertical-align: middle;
+  }
+  .field label .big { font: 700 0.95rem var(--sans); color: var(--ink); }
+  .field label em { font-style: normal; font-weight: 500; color: var(--ink-faint); }
+  .field.name input {
+    border-width: 2px; border-color: var(--amber-line); font-size: 1.1rem;
+  }
+  .field.name input:focus { border-color: var(--hl-ring); background: var(--paper); }
+
+  /* a live read-back, so a swap is visible before it is submitted */
+  .name-check {
+    margin: 2px 0 16px; padding: 13px 15px;
+    border: 1px dashed var(--line); border-radius: 11px; background: var(--panel);
+  }
+  .name-check .row { display: flex; gap: 10px; align-items: baseline; margin-bottom: 5px; }
+  .name-check .row:last-child { margin-bottom: 0; padding-top: 5px; border-top: 1px solid var(--line); }
+  .name-check .tag {
+    min-width: 92px; font: 600 0.62rem var(--sans); letter-spacing: .11em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .name-check .val { font: 700 1.06rem var(--mono); color: var(--ink); }
+  .name-check .val.empty { font-weight: 500; color: var(--ink-faint); }
+
+  .confirm-box {
+    display: none; margin: 0 0 15px; padding: 15px 17px;
+    background: var(--hl-fill); border: 2px solid var(--hl-ring);
+    border-radius: 12px; color: var(--hl-ink); font: 600 0.95rem/1.55 var(--sans);
+  }
+  .confirm-box.on { display: block; animation: hlIn .2s ease-out; }
+  .confirm-box .pair { margin-top: 9px; font: 700 1.15rem var(--mono); }
+
+  #formFeedback { margin-top: 13px; font: 600 1rem var(--sans); }
+  .after-submit { margin-top: 18px; }
+
+  :focus-visible { outline: 3px solid rgba(91,75,214,.42); outline-offset: 2px; }
+
+  @media (max-width: 640px) {
+    body { padding: 8px 8px 14px; }
+    .container { padding: 12px 12px 16px; border-radius: 18px; }
+    .topbar { justify-content: center; }
+    .drill-title { width: 100%; justify-content: center; }
+    .stats { gap: 16px; }
+    .work-wrap { padding: 12px 8px; border-radius: 14px; }
+    /* no room for a column, so the side work becomes a strip of chips
+       underneath -- fixed height, so the sizing lock still holds */
+    .work-stage { margin-right: 0; }
+    .scratch {
+      position: static; width: auto; min-height: 34px; margin-top: 6px;
+      border-left: none; border-top: 1px dashed #C6D0DA;
+      padding: 5px 0 0 0;
+      display: flex; flex-direction: row; align-items: center; gap: 7px;
+      overflow-x: auto; overflow-y: hidden;
+    }
+    .scratch-head { margin: 0; flex: 0 0 auto; font-size: .53rem; }
+    .sc-list { flex-direction: row; gap: 6px; }
+    .sc-row { flex: 0 0 auto; font-size: .8rem; padding: 1px 6px; gap: 3px; }
+    .sc-empty { white-space: nowrap; font-size: .68rem; }
+    /* the vertical multiplication rides alongside the found facts */
+    .vmult { margin: 0; flex: 0 0 auto; }
+    .vm-table td { width: 19px; height: 18px; font-size: .88rem; }
+    .vm-table tr.vm-carry-row td { height: 15px; }
+    .vm-input { width: 17px; height: 17px; font-size: .82rem; }
+    .slot { min-width: 132px; font-size: 1.15rem; height: 46px; }
+    .problem-indicator .dnum { padding: 0 .22em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <div class="drill-title">Long division <span id="roundLabel">mixed set of 13</span></div>
+    <div class="stats">
+      <span>Solved <b id="solvedCount">0 / 13</b></span>
+      <button class="ghost-btn" id="hintBtn" onclick="showHint()">Hint</button>
+      <button class="ghost-btn" onclick="submitEarly()">Submit progress</button>
+    </div>
+  </div>
+
+  <div id="drillMain">
+    <div class="problem-indicator" id="problemIndicator"></div>
+    <div class="step-counter" id="stepCounter"></div>
+    <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="drill-layout">
+      <div class="prompt-text" id="promptText"></div>
+      <div class="work-wrap">
+        <div class="work-stage" id="workStage">
+          <div class="work-area" id="workArea"></div>
+          <div class="work-area measure-host" id="measureArea" aria-hidden="true"></div>
+        </div>
+        <aside class="scratch" id="scratchPad"></aside>
+      </div>
+      <div class="input-panel" id="inputPanel"><div class="feedback" id="feedback"></div></div>
+    </div>
+  </div>
+
+  <div class="submit-card" id="submitCard">
+    <h2 id="submitTitle">Round complete!</h2>
+    <p>Enter your period and name to submit.</p>
+    <div class="recap" id="recap"></div>
+    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" onload="onHiddenFrameLoad()"></iframe>
+    <form action="https://docs.google.com/forms/d/e/1FAIpQLSe4_Gnrq1zyrttA3lSgrVBtMkaVaoMim31ByzoH-orxmfDB2A/formResponse" method="POST" target="hidden_iframe" id="gform">
+      <div class="name-warning">
+        Read the box labels before you type. Your <b>LAST name</b> goes in the
+        <b>Last name</b> box and your <b>FIRST name</b> goes in the <b>First name</b> box.
+        Swapped names cannot be matched to the roster and count as missing.
+      </div>
+      <div class="field">
+        <label for="studentPeriod"><span class="step-num">1</span><span class="big">Period</span></label>
+        <input type="number" id="studentPeriod" placeholder="e.g. 3" min="1" max="10" required>
+      </div>
+      <div class="field name">
+        <label for="lastName"><span class="step-num">2</span><span class="big">LAST name</span>
+          &nbsp;<em>&mdash; your family name, the one the roster is alphabetized by</em></label>
+        <input type="text" id="lastName" placeholder="Rodriguez" autocomplete="family-name" required>
+      </div>
+      <div class="field name">
+        <label for="firstName"><span class="step-num">3</span><span class="big">FIRST name</span></label>
+        <input type="text" id="firstName" placeholder="Maria" autocomplete="given-name" required>
+      </div>
+      <div class="name-check" id="nameCheck"></div>
+      <input type="hidden" id="studentName" name="entry.1899284808" value="">
+      <input type="hidden" id="formScore" name="entry.1974610095" value="">
+      <button type="submit" class="submit-btn">Submit Results</button>
+    </form>
+    <div id="formFeedback"></div>
+    <div class="after-submit"><button class="ghost-btn" onclick="keepDrilling()">Keep drilling</button></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Long-division drill engine  (pure logic, no DOM)
+   ============================================================ */
+
+/* ============================================================
+   Differentiation: same algorithm, different amount of scaffolding.
+
+   The three modes change how much of each step the student has to
+   write out, and which problems the round is built from. They do NOT
+   change the method -- a student on Extra support is doing the same
+   long division as one on Challenge, just with more of it broken open.
+
+   sideWorkMin  : multipliers below this are done in the head
+   testEstimate : must a guess be proved with a written multiplication?
+   subMode      : 'always' every subtraction column by column
+                  'auto'   only when it needs regrouping
+                  'never'  always type the whole difference at once
+   ============================================================ */
+var MODES = {
+  standard: {
+    label: 'Standard', sideWorkMin: 2, testEstimate: true, subMode: 'never',
+    /* 13 slots, every problem type represented at least once, and five of
+       them guaranteed to put a zero inside the quotient. The zero slots are
+       split across all three phases so they never arrive in a clump: one
+       early, two in the middle, two at the end. */
+    opening: ['easy', 'easy', 'zeros', 'fracTerm'],
+    middle:  ['zeros', 'medium', 'bigdiv', 'repeat', 'hard'],
+    closing: ['zeros', 'bigzero', 'hardzero', 'hard']
+  }
+};
+var modeKey = 'standard';
+function MODE(){ return MODES.standard; }
+
+/* ---------- decimal string helpers ---------- */
+function decCount(s) { const i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; }
+
+function clean(s) {
+  let neg = s.startsWith('-');
+  if (neg) s = s.slice(1);
+  if (s.indexOf('.') >= 0) {
+    s = s.replace(/0+$/, '');
+    if (s.endsWith('.')) s = s.slice(0, -1);
+  }
+  s = s.replace(/^0+(?=\d)/, '');
+  if (s === '' || s === '.') s = '0';
+  if (s.startsWith('.')) s = '0' + s;
+  return (neg && s !== '0' ? '-' : '') + s;
+}
+
+function shiftRight(s, k) {          // multiply a decimal string by 10^k
+  let [ip, fp = ''] = s.split('.');
+  while (fp.length < k) fp += '0';
+  ip = ip + fp.slice(0, k);
+  fp = fp.slice(k);
+  return clean(fp.length ? ip + '.' + fp : ip);
+}
+
+function insertDecimal(n, k) {       // integer n interpreted with k decimals
+  let s = String(n);
+  while (s.length <= k) s = '0' + s;
+  return clean(k === 0 ? s : s.slice(0, s.length - k) + '.' + s.slice(s.length - k));
+}
+
+function minusify(s) { return s.replace('-', '\u2212'); }
+
+/* ---------- decimal-point "loop" animation ----------
+   Draws one arc per place the decimal point hops to the right,
+   adding placeholder zeros when a number runs out of digits.
+   Divisor and dividend move together.                           */
+var CELLW = 34;
+
+function charGrid(numStr, k) {
+  var chars = numStr.split('');
+  if (chars.indexOf('.') < 0) chars.push('.');
+  var dotIdx = chars.indexOf('.');
+  var after = chars.length - dotIdx - 1;
+  var added = 0;
+  while (after < k) { chars.push('0'); after++; added++; }
+
+  var firstAdded = chars.length - added;
+  var cells = chars.map(function (ch, i) {
+    return '<div class="char-cell' + (added && i >= firstAdded ? ' added' : '') + '">' + ch + '</div>';
+  }).join('');
+
+  var total = CELLW * chars.length;
+  var sx = CELLW * (dotIdx + 0.5);
+  var paths = '';
+  for (var i = 0; i < k; i++) {
+    var ex = CELLW * (dotIdx + 2 + i);
+    var mid = (sx + ex) / 2;
+    var d1 = (i * 0.45).toFixed(2), d2 = (i * 0.45 + 0.34).toFixed(2);
+    paths += '<path class="arc-path" style="animation-delay:' + d1 + 's" d="M ' + sx + ',2 Q ' + sx + ',28 ' + mid + ',28 Q ' + ex + ',28 ' + ex + ',2" />'
+      + '<polygon class="arc-arrow" style="animation-delay:' + d2 + 's" points="' + (ex - 5.5) + ',9 ' + ex + ',0 ' + (ex + 5.5) + ',9" />';
+    sx = ex;
+  }
+
+  return {
+    html: '<div class="char-grid">' + cells
+      + '<svg class="arc-svg" viewBox="0 0 ' + total + ' 34" style="width:' + total + 'px">' + paths + '</svg></div>',
+    added: added
+  };
+}
+
+/* both numbers loop at the same time, in one long-division frame */
+function loopAnimHtml(dividendStr, divisorStr, k) {
+  var a = charGrid(divisorStr, k), b = charGrid(dividendStr, k);
+  return {
+    html: '<div class="anim-wrap"><table class="ld-table"><tr>'
+      + '<td class="ld-divisor">' + a.html + '</td>'
+      + '<td class="ld-house-top ld-house-left">' + b.html + '</td>'
+      + '</tr></table></div>',
+    duration: Math.round(k * 450 + 350 + 900),
+    added: a.added + b.added
+  };
+}
+
+/* ---------- grid helpers ---------- */
+function newRow(line) { return { line: !!line, cells: {} }; }
+
+function cloneRows(rows) {
+  return rows.map(r => {
+    const c = {};
+    for (const k in r.cells) c[k] = Object.assign({}, r.cells[k]);
+    return { line: r.line, tall: r.tall, cells: c };
+  });
+}
+
+/* ============================================================
+   Regrouped subtraction: does it borrow, and what are the steps?
+   ============================================================ */
+var PLACE_NAMES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'];
+function placeOf(col, n) { return PLACE_NAMES[n - 1 - col] || 'left-hand'; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function padLeft(s, n) { s = String(s); while (s.length < n) s = '0' + s; return s; }
+
+function needsRegroup(minuend, subtrahend) {
+  var m = String(minuend), s = padLeft(subtrahend, m.length);
+  var borrow = 0, need = false;
+  for (var i = m.length - 1; i >= 0; i--) {
+    var t = +m[i] - borrow, b = +s[i];
+    if (t < b) { need = true; borrow = 1; } else { borrow = 0; }
+  }
+  return need;
+}
+
+/* Some borrows are not worth three micro-steps. What makes a subtraction easy
+   is not how many digits it has but how far apart the two numbers are:
+   100 - 99 and 100 - 96 are a count-up, not a lesson in regrouping. */
+function easySub(minuend, subtrahend) {
+  var diff = minuend - subtrahend;
+  if (diff < 10) return true;                              /* one hop: 100 - 96, 190 - 189 */
+  if (minuend < 20) return true;                           /* 12 - 3, 15 - 9 */
+  if (minuend % 10 === 0 && diff <= 20) return true;       /* counting up off a round number */
+
+  /* Trailing zeros shared by both numbers are decoration. 100 - 80 is 10 - 8
+     with a zero stuck on the end, and 2000 - 1600 is 20 - 16. Strip the shared
+     zeros and judge the subtraction that is actually underneath. */
+  var m = minuend, s = subtrahend;
+  while (s > 0 && m % 10 === 0 && s % 10 === 0) { m /= 10; s /= 10; }
+  if (m !== minuend) {
+    if (m - s < 10) return true;                           /* 10 - 8, 20 - 16 */
+    if (m < 20) return true;                               /* 18 - 6 */
+  }
+  return false;
+}
+
+/* Returns the ordered micro-tasks a student works through on the pad:
+   regroup entries (written in the box above a column) and one
+   difference digit per column, right to left.                        */
+function buildSubTasks(minuend, subtrahend) {
+  var m = String(minuend).split('').map(Number);
+  var s = padLeft(subtrahend, m.length).split('').map(Number);
+  var n = m.length;
+  var top = m.slice(), tasks = [];
+
+  for (var i = n - 1; i >= 0; i--) {
+    if (top[i] < s[i]) {
+      var j = i - 1;
+      while (j >= 0 && top[j] === 0) j--;
+      if (j >= 0) {
+        tasks.push({
+          type: 'regroup', col: j, value: top[j] - 1,
+          prompt: 'You cannot take ' + s[i] + ' from ' + top[i] + ' in the ' + placeOf(i, n)
+            + ' column. Regroup: the ' + placeOf(j, n) + ' column hands over one group \u2014 what is left there?',
+          wrong: 'Not quite \u2014 that column hands over exactly one group, so it loses 1.'
+        });
+        top[j] -= 1;
+        for (var k = j + 1; k < i; k++) {
+          tasks.push({
+            type: 'regroup', col: k, value: 9,
+            prompt: 'The ' + placeOf(k, n) + ' column had nothing to give, so it takes 10 from its left and passes one group to its right. What is left in the ' + placeOf(k, n) + ' column?',
+            wrong: 'Not quite \u2014 it takes in 10, then passes 1 along to the right.'
+          });
+          top[k] = 9;
+        }
+        tasks.push({
+          type: 'regroup', col: i, value: top[i] + 10,
+          prompt: 'The ' + placeOf(i, n) + ' column receives 10 more. What is its value now?',
+          wrong: 'Not quite \u2014 add the 10 you just received to the digit already sitting there.'
+        });
+        top[i] += 10;
+      }
+    }
+    tasks.push({
+      type: 'digit', col: i, value: top[i] - s[i],
+      prompt: cap(placeOf(i, n)) + ' column: ' + top[i] + ' \u2212 ' + s[i] + ' = ?',
+      wrong: 'Check that column again \u2014 use the regrouped value if you crossed one out.'
+    });
+  }
+  return tasks;
+}
+
+/* A multiplication only earns written side work if it is genuinely work.
+   40 x 2 is 4 x 2 with a zero after it -- a recalled fact wearing a zero,
+   and making a student build it in a column teaches nothing. */
+function mentalMult(D, q) {
+  if (q <= 1) return true;                       /* nothing to work out */
+  var d = D;
+  while (d % 10 === 0) d /= 10;                  /* 40 -> 4, 300 -> 3 */
+  if (d < 10) return true;                       /* a times-table fact, zeros or not */
+  if (d === 11 && q <= 9) return true;           /* 11, 110, 1100: the doubled-digit pattern */
+  return false;
+}
+
+/* ---------- the builder ---------- */
+/* dividendStr / divisorStr are POSITIVE decimal strings.             */
+function buildProblem(dividendStr, divisorStr, dividendNeg, divisorNeg, opts) {
+  opts = opts || {};
+  const FR = opts.frac || null;
+  const negResult = dividendNeg !== divisorNeg;
+  const ds = decCount(divisorStr);
+  const D = parseInt(shiftRight(divisorStr, ds), 10);
+  const N = shiftRight(dividendStr, ds);
+
+  const titleLeft = (dividendNeg ? '-' : '') + dividendStr;
+  const titleRight = (divisorNeg ? '-' : '') + divisorStr;
+  const title = FR ? (titleLeft + '/' + titleRight) : (titleLeft + ' \u00f7 ' + titleRight);
+
+  /* The problem statement itself is the drag source: each number in it is a chip. */
+  const chip = (id, txt) => '<span class="dnum" data-id="' + id + '">' + minusify(txt) + '</span>';
+  const headerHtml = FR
+    ? '<span class="frac">' + chip(0, titleLeft) + '<span class="frac-bar"></span>' + chip(1, titleRight) + '</span>'
+    : chip(0, titleLeft) + '<span class="op">\u00f7</span>' + chip(1, titleRight);
+
+  const steps = [];
+
+  /* --- a plain display grid used by the set-up steps --- */
+  function setupGrid(divTxt, dvdTxt) {
+    const rows = [newRow(), newRow()];
+    rows[1].cells[0] = { t: divTxt, cls: 'ld-divisor' };
+    dvdTxt.split('').forEach((ch, i) => {
+      rows[1].cells[i + 1] = { t: ch, cls: 'ld-house-top' + (i === 0 ? ' ld-house-left' : '') };
+    });
+    return rows;
+  }
+
+  /* ---- step 0: build the long-division house by dragging ---- */
+  steps.push({
+    kind: 'place',
+    prompt: FR
+      ? 'A fraction bar means divide. Drag the numerator and the denominator out of the fraction and into the right places.'
+      : 'Set up the long division: drag each number from the problem into the place it belongs.',
+    dividend: titleLeft,
+    divisor: titleRight,
+    nudge: FR
+      ? 'The fraction ' + titleLeft + '/' + titleRight + ' means ' + titleLeft + ' \u00f7 ' + titleRight + '. The numerator on top is the number being split up, so it is the dividend and it goes inside the house. The denominator is the divisor and waits outside on the left.'
+      : 'In A \u00f7 B, A is the number being split up and B tells you what size the groups are. One of them sits inside the house; the other waits outside on the left.'
+  });
+
+  /* ---- step 1: sign ---- */
+  if (dividendNeg || divisorNeg) {
+    steps.push({
+      kind: 'choice',
+      prompt: 'Will the final answer be positive or negative?',
+      correct: negResult ? '-' : '+',
+      nudge: 'Look at the sign in front of each number. Are the two signs the same as each other, or different?',
+      grid: setupGrid(minusify(titleRight), minusify(titleLeft))
+    });
+  }
+
+  /* ---- step 2: clear the decimal out of the divisor, then loop both ---- */
+  if (ds > 0) {
+    steps.push({
+      kind: 'text',
+      prompt: 'How many places should we move the decimal in both numbers?',
+      answers: [String(ds)],
+      wrongMsg: function () {
+        return 'Not quite \u2014 we move just far enough to make the divisor (' + divisorStr
+             + ') a whole number. Count the digits to the right of its decimal point.';
+      },
+      nudge: 'Look at the divisor (' + divisorStr + '). The decimal has to travel far enough to land at the end of that number \u2014 count the digits it has to pass.',
+      grid: setupGrid(divisorStr, dividendStr)
+    });
+    var anim = loopAnimHtml(dividendStr, divisorStr, ds);
+    steps.push({
+      kind: 'anim',
+      prompt: 'Loop the decimal point ' + ds + ' place' + (ds > 1 ? 's' : '') + ' to the right in BOTH numbers'
+        + (anim.added ? ' \u2014 add a placeholder zero wherever you run out of digits\u2026' : '\u2026'),
+      html: anim.html,
+      duration: anim.duration
+    });
+    steps.push({
+      kind: 'info',
+      prompt: 'Same answer, friendlier problem: now divide ' + N + ' by ' + D + '.',
+      duration: 1700,
+      grid: setupGrid(String(D), N)
+    });
+  }
+
+  /* ---- the long division itself ---- */
+  const rows = [newRow(), newRow()];
+  rows[1].cells[0] = { t: String(D), cls: 'ld-divisor' };
+  const chars = N.split('');
+  chars.forEach((ch, i) => {
+    rows[1].cells[i + 1] = { t: ch, cls: 'ld-house-top' + (i === 0 ? ' ld-house-left' : '') };
+  });
+
+  const dotCols = new Set();
+  chars.forEach((ch, i) => { if (ch === '.') dotCols.add(i + 1); });
+
+  function ensureRow(r) { while (rows.length <= r) rows.push(newRow()); return rows[r]; }
+  function put(r, c, t, cls) { ensureRow(r).cells[c] = { t: t, cls: cls || '' }; }
+
+  function colsFor(endCol, n) {           // n columns ending at endCol, skipping '.' columns
+    const out = [];
+    let c = endCol;
+    while (out.length < n && c >= 1) {
+      if (!dotCols.has(c)) out.push(c);
+      c--;
+    }
+    return out.reverse();
+  }
+
+  function snap(input, hl) {
+    const g = cloneRows(rows);
+    if (hl) hl.forEach(([r, c]) => {
+      if (g[r] && g[r].cells[c]) g[r].cells[c].cls = (g[r].cells[c].cls || '') + ' hl';
+    });
+    if (input) {
+      while (g.length <= input.r) g.push(newRow());
+      g[input.r].cells[input.c] = { input: true, span: input.span || 1, maxlen: input.maxlen };
+    }
+    return g;
+  }
+
+  let cur = 0, curRow = 1, hasSub = false;
+  const decCols = [];                 /* grid column of each quotient digit after the point */
+  let qDigits = '', qDec = 0, dotInQuotient = false;
+  let dotInDividend = N.indexOf('.') >= 0;
+  let colCursor = chars.length;
+  let workCols = [];
+  let rounded = false, tooLong = false;
+  const tallRows = {};
+
+  const queue = chars.map((ch, i) => ({ col: i + 1, ch: ch }));
+  let qi = 0, guard = 0;
+
+  while (guard++ < 90) {
+    if (qi >= queue.length) {
+      if (cur === 0) break;
+      if (opts.maxDec !== undefined) {
+        /* fraction mode: stop at a place we chose ahead of time, never round */
+        if (qDec >= opts.maxDec) break;
+      } else {
+        /* only round once the quotient is big enough for hundredths to mean
+           something; a quotient like 0.0008 must be allowed to finish. */
+        if (qDec >= 3 && parseFloat(clean(qDigits) || '0') >= 0.01) { rounded = true; break; }
+        if (qDec >= 8) { tooLong = true; break; }
+      }
+      if (!dotInDividend) {
+        colCursor++;
+        put(1, colCursor, '.', 'ld-house-top');
+        dotCols.add(colCursor);
+        dotInDividend = true;
+        queue.push({ col: colCursor, ch: '.' });
+      }
+      colCursor++;
+      put(1, colCursor, '0', 'ld-house-top');
+      queue.push({ col: colCursor, ch: '0', appended: true });
+    }
+    const item = queue[qi++];
+
+    /* decimal point straight up */
+    if (item.ch === '.') {
+      steps.push({
+        kind: 'grid',
+        mainGrid: true,
+        prompt: 'Bring the decimal point straight up into the answer \u2014 type a period ( . )',
+        answers: ['.'],
+        wrongMsg: function () { return 'Type a period ( . ) \u2014 nothing else goes in this spot.'; },
+        nudge: 'The decimal point in the answer sits directly above the one in the dividend.',
+        grid: snap({ r: 0, c: item.col, maxlen: 1 }, [[1, item.col]])
+      });
+      put(0, item.col, '.', 'ld-quot');
+      qDigits += '.';
+      dotInQuotient = true;
+      continue;
+    }
+
+    const d = +item.ch;
+
+    if (hasSub) {
+      steps.push({
+        kind: 'grid',
+        mainGrid: true,
+        tag: 'bring',
+        prompt: item.appended
+          ? 'No digits left \u2014 bring down a 0 from the dividend.'
+          : 'Bring down the ' + d + '.',
+        answers: [String(d)],
+        wrongMsg: function () { return 'Not quite \u2014 copy that digit down exactly as it appears in the dividend.'; },
+        nudge: 'Bringing down means copying the next digit of the dividend to the right of what you just wrote.',
+        grid: snap({ r: curRow, c: item.col, maxlen: 1 }, [[1, item.col]].concat(workCols.map(c => [curRow, c])))
+      });
+      put(curRow, item.col, String(d));
+      workCols = workCols.concat([item.col]);
+    } else {
+      workCols = workCols.concat([item.col]);
+    }
+
+    cur = cur * 10 + d;
+    const q = Math.floor(cur / D);
+
+    /* 16 into 1 does not go, so we say nothing and look at 15 instead --
+       only while the quotient is still empty and more whole digits remain. */
+    if (FR && q === 0 && qDigits === '' && qi < chars.length) continue;
+
+    /* --- how many times does D fit into cur? --- */
+    /* The student writes a guess in the quotient, then tests it off to the
+       side with a multiplication before it is allowed to stand -- which is
+       what a hand does on paper, and what the old single-shot step hid. */
+    const curVal = cur;
+    steps.push({
+      kind: 'estimate',
+      mainGrid: true,
+      tag: 'divide',
+      prompt: 'How many times does ' + D + ' fit into ' + curVal + '?',
+      divisor: D,
+      target: curVal,
+      correct: q,
+      col: item.col,
+      nudge: 'Count up by ' + D + ' and stop just before you pass ' + curVal + '. The number of steps you took is the digit.',
+      grid: snap(null, [[1, 0]].concat(workCols.map(c => [curRow, c])))
+    });
+    put(0, item.col, String(q), 'ld-quot');
+    qDigits += String(q);
+    if (dotInQuotient) { qDec++; decCols.push(item.col); }
+
+    if (q > 0) {
+      const prod = q * D, ps = String(prod);
+      const pcols = colsFor(item.col, ps.length);
+      const prow = curRow + 1, lrow = curRow + 2, drow = curRow + 3;
+      ensureRow(drow);
+      rows[lrow].line = true;
+
+      /* --- the product --- */
+      steps.push({
+        kind: 'grid',
+        mainGrid: true,
+        tag: 'multiply',
+        prompt: (String(D).length > 1 && MODE().testEstimate && q >= MODE().sideWorkMin && !mentalMult(D, q))
+          ? 'You worked out ' + D + ' \u00d7 ' + q + ' in the side work \u2014 write that product underneath, lined up under the ' + curVal + '.'
+          : 'What is ' + D + ' \u00d7 ' + q + '? Write the product underneath.',
+        answers: [ps],
+        wrongMsg: (function (prodVal, dVal, qVal) {
+          return function (v) {
+            const n = parseInt(v, 10);
+            if (isNaN(n)) return 'Not quite \u2014 write the product as digits.';
+            if (n > prodVal) return 'That is too big for ' + dVal + ' \u00d7 ' + qVal + '. Check each digit and any tens you carried.';
+            return 'That is too small for ' + dVal + ' \u00d7 ' + qVal + '. Check each digit and any tens you carried.';
+          };
+        })(prod, D, q),
+        nudge: 'Multiply ' + D + ' by ' + q + ' one digit at a time, right to left, adding on any tens you carried.',
+        /* the two numbers being multiplied -- the divisor and the digit just
+           written in the answer -- not the dividend digits, which belong to
+           the subtraction that comes next */
+        grid: snap({ r: prow, c: pcols[0], span: item.col - pcols[0] + 1, maxlen: ps.length },
+          [[1, 0], [0, item.col]])
+      });
+      if (pcols[0] - 1 >= 0) put(prow, pcols[0] - 1, '\u2212');
+      ps.split('').forEach((ch, i) => put(prow, pcols[i], ch));
+      for (let c = pcols[0]; c <= item.col; c++) ensureRow(lrow).cells[c] = { line: true };
+
+      /* --- the subtraction --- */
+      const diff = cur - prod, dstr = String(diff);
+      const dcols = colsFor(item.col, dstr.length);
+      const sm = MODE().subMode;
+      const regroup = sm === 'never' ? false
+                    : sm === 'always' ? (needsRegroup(cur, prod) || dstr.length > 1)
+                    : (needsRegroup(cur, prod) && !easySub(cur, prod));
+      const subHl = workCols.map(c => [curRow, c]).concat(pcols.map(c => [prow, c]));
+
+      if (regroup) {
+        /* map each digit of the minuend onto the column it occupies in the
+           division itself, so the regrouping is written right on the problem */
+        const n = String(cur).length;
+        const minCols = workCols.slice(workCols.length - n);
+        const lead = n - dstr.length;
+        const tasks = [];
+        buildSubTasks(cur, prod).forEach(function (t) {
+          /* a leading zero in the difference is never written down */
+          if (t.type === 'digit' && t.col < lead) return;
+          tasks.push({
+            type: t.type,
+            row: t.type === 'regroup' ? curRow : drow,
+            col: minCols[t.col],
+            value: t.value,
+            maxlen: String(t.value).length,
+            prompt: t.prompt,
+            wrong: t.wrong
+          });
+        });
+        tallRows[curRow] = true;
+        steps.push({
+          kind: 'sub',
+          mainGrid: true,
+          tag: 'subtract',
+          prompt: 'Subtract ' + cur + ' \u2212 ' + prod + ', one column at a time.',
+          minuend: String(cur),
+          subtrahend: String(prod),
+          workRow: curRow,
+          minCols: minCols,
+          tasks: tasks,
+          nudge: 'Start at the ones column on the right. If the top digit is too small, take one group from the column to its left and write the new values in above.',
+          grid: snap(null, subHl)
+        });
+      } else {
+        /* One box, one answer. The borrowing itself belongs on their paper --
+           walking it column by column on screen buried the division under a
+           subtraction lesson. Only the ones that actually borrow get sent to
+           paper; the rest are just asked for. */
+        const onPaper = needsRegroup(cur, prod) && !easySub(cur, prod);
+        steps.push({
+          kind: 'grid',
+          mainGrid: true,
+          tag: 'subtract',
+          prompt: onPaper
+            ? 'Subtract ' + cur + ' \u2212 ' + prod + ' on your paper, then type the answer.'
+            : 'Subtract: ' + cur + ' \u2212 ' + prod,
+          answers: [dstr],
+          wrongMsg: (function (a, b, d, paper) {
+            return function (v) {
+              const n = parseInt(v, 10);
+              if (isNaN(n)) return 'Not quite \u2014 type the difference as digits.';
+              const where = paper
+                ? ' Work ' + a + ' \u2212 ' + b + ' out on paper and check it.'
+                : ' Check ' + a + ' \u2212 ' + b + ' again.';
+              return (n > d ? 'That is too big.' : 'That is too small.') + where;
+            };
+          })(cur, prod, diff, onPaper),
+          nudge: onPaper
+            ? 'Write ' + cur + ' with ' + prod + ' underneath it on your paper, lined up on the right, and subtract there. Then type just the answer.'
+            : (easySub(cur, prod)
+                ? 'Count up from ' + prod + ' to ' + cur + ' \u2014 how far apart are they?'
+                : 'Take it one column at a time, starting on the right \u2014 no column needs a borrow here.'),
+          grid: snap({ r: drow, c: dcols[0], span: item.col - dcols[0] + 1, maxlen: dstr.length }, subHl)
+        });
+      }
+      dstr.split('').forEach((ch, i) => put(drow, dcols[i], ch));
+
+      cur = diff;
+      curRow = drow;
+      hasSub = true;
+      workCols = dcols;
+    }
+  }
+
+  /* ---- final answer + optional rounding ---- */
+  const exact = clean(qDigits);
+  let exactRaw = qDigits.replace(/^0+(?=\d)/, '');
+  if (exactRaw.startsWith('.')) exactRaw = '0' + exactRaw;
+  if (exactRaw === '') exactRaw = '0';
+  let answer = exact;
+  if (rounded) {
+    let [ip, fp = ''] = exactRaw.split('.');
+    while (fp.length < 3) fp += '0';
+    const scaled = parseInt(ip + fp.slice(0, 3), 10);
+    const hund = Math.floor((scaled + 5) / 10);
+    const whole = Math.floor(hund / 100), rem = String(hund % 100).padStart(2, '0');
+    answer = clean(whole + '.' + rem);
+
+    /* The two hundredths this number sits between: the one below it and the
+       one above. Rounding is a choice between exactly these two, so it is
+       offered as a choice rather than a blank box -- a typed answer lets a
+       student invent a third number that was never on the table. */
+    const hDown = Math.floor(scaled / 10), hUp = hDown + 1;
+    const asHundredth = function (h) {
+      return Math.floor(h / 100) + '.' + String(h % 100).padStart(2, '0');
+    };
+    const downStr = asHundredth(hDown), upStr = asHundredth(hUp);
+    const correctIsUp = hund === hUp;
+    /* which side is on the left changes every time, so no one learns a
+       position instead of the rule */
+    const upFirst = Math.random() < 0.5;
+    const optA = upFirst ? upStr : downStr;
+    const optB = upFirst ? downStr : upStr;
+    const correctKey = (correctIsUp === upFirst) ? 'a' : 'b';
+
+    steps.push({
+      kind: 'pick2',
+      mainGrid: true,
+      prompt: 'This decimal keeps going, so we round. Which of these is ' + exactRaw
+        + ' rounded to the nearest hundredth?',
+      options: [optA, optB],
+      correct: correctKey,
+      wrongMsg: 'Not quite. The thousandths digit is ' + fp[2] + '. '
+        + (correctIsUp
+            ? 'That is 5 or more, so the hundredths digit goes up one.'
+            : 'That is less than 5, so the hundredths digit stays as it is.'),
+      nudge: exactRaw + ' sits between ' + downStr + ' and ' + upStr
+        + '. Look at the thousandths digit \u2014 5 or more rounds up, less than 5 stays put.',
+      grid: cloneRows(rows)
+    });
+  }
+
+  /* ---- fractions: does it stop, or does it go on forever? ---- */
+  let answerHtml = null;
+  if (FR) {
+    const lastRem = cur;
+
+    /* Only worth asking when the answer is a repeating decimal. If the
+       remainder came out 0 the division is visibly over, and asking anyway
+       turns a finished problem into a coin flip. */
+    if (FR.repeating) {
+      steps.push({
+        kind: 'yesno',
+        mainGrid: true,
+        prompt: 'The same remainder keeps coming back, so the same digits keep coming with it. Does this decimal stop, or does it repeat forever?',
+        correct: 'rep',
+        yesLabel: 'It repeats forever',
+        noLabel: 'It stops here',
+        wrongMsg: 'Look at the last remainder: ' + lastRem + ' \u2014 the same one you already had. Dividing it again gives the same digit again, and that never ends.',
+        nudge: 'A division ends only when a remainder of 0 shows up. If a remainder you have already seen comes back instead, the digits after it will repeat in the same order forever.',
+        grid: cloneRows(rows)
+      });
+      const pre = FR.digits.slice(0, FR.repeatStart).join('');
+      const rep = FR.digits.slice(FR.repeatStart).join('');
+      steps.push({
+        kind: 'bar',
+        mainGrid: true,
+        prompt: 'Draw the repeating bar: press and drag across the block of digits in the answer that repeats \u2014 just the first time it appears.',
+        cols: decCols,
+        start: FR.repeatStart,
+        len: FR.period,
+        nudge: 'Find the shortest block of digits that keeps coming back, and bar the very first copy of it. Everything after that copy is the same block over again, so it does not get written.',
+        grid: cloneRows(rows)
+      });
+      /* the copies after the barred block are erased from the finished work */
+      for (let i = FR.repeatStart + FR.period; i < decCols.length; i++) delete rows[0].cells[decCols[i]];
+      for (let i = FR.repeatStart; i < FR.repeatStart + FR.period && i < decCols.length; i++) {
+        const bc = rows[0].cells[decCols[i]];
+        if (bc) { bc.bar = i; bc.cls = (bc.cls || '') + ' barred'; }
+      }
+      answer = '0.' + pre + rep.split('').map(function (ch) { return ch + '\u0305'; }).join('');
+      answerHtml = '0.' + pre + '<span class="ov">' + rep + '</span>';
+    }
+  }
+
+  const answerText = (negResult && answer !== '0' ? '-' : '') + answer;
+
+  /* Rows that will ever hold regrouping marks are made tall everywhere, from
+     the very first step, so the layout never shifts once a mark is written. */
+  const finalGrid = cloneRows(rows);
+  function applyTall(g) {
+    for (const r in tallRows) if (g[r]) g[r].tall = true;
+  }
+  steps.forEach(function (s) { if (s.mainGrid && s.grid) applyTall(s.grid); });
+  applyTall(finalGrid);
+
+  return {
+    title: title,
+    headerHtml: headerHtml,
+    isFraction: !!FR,
+    /* the typographic minus, the same one the header operands use, so the
+       answer does not switch to a hyphen the moment the problem is solved */
+    answerHtml: answerHtml || minusify(answerText),
+    scaledDivisor: D,
+    scaledDividend: N,
+    negResult: negResult,
+    hasSign: dividendNeg || divisorNeg,
+    rounded: rounded,
+    tooLong: tooLong || guard >= 90,
+    answer: answerText,
+    exactUnsigned: exact,
+    exactRaw: exactRaw,
+    finalGrid: finalGrid,
+    steps: steps,
+    maxCol: (function () {
+      let m = 0;
+      rows.forEach(r => { for (const k in r.cells) m = Math.max(m, +k); });
+      return m;
+    })()
+  };
+}
+
+/* ---------- random problem generation ---------- */
+function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+/* build divisor = dInt/10^ds and dividend = divisor x (qInt/10^qs) */
+function mk(dInt, ds, qInt, qs, family) {
+  return {
+    divisorStr: insertDecimal(dInt, ds),
+    dividendStr: insertDecimal(dInt * qInt, ds + qs),
+    ds: ds,
+    family: family
+  };
+}
+function qFor(qs, big) {                       /* a quotient of qs decimal places */
+  var lo = qs === 0 ? 2 : Math.pow(10, qs - 1);
+  return randInt(lo, big ? Math.max(lo, 999) : Math.max(lo, 99));
+}
+
+/* Each family mirrors a shape that appears in the reference problems. */
+/* An answer whose zero is neither the first digit nor the last -- the shape
+   that makes 2.05 and -13.0081 trip students up. */
+function zeroDigits(maxLen) {
+  var digits = String(randInt(1, 9));
+  var zeros = pick([1, 1, 1, 2]);
+  while (zeros-- > 0) digits += '0';
+  digits += String(randInt(1, 9));
+  if (Math.random() < 0.45 && digits.length < maxLen) digits += String(randInt(1, 9));
+  if (Math.random() < 0.30 && digits.length < maxLen) digits += String(randInt(1, 9));
+  return digits;
+}
+
+var FAMILIES = {
+  /* 70.07 / 14  -- whole divisor, decimal dividend */
+  wholeDivisor: function () {
+    var qs = pick([1, 2, 2, 3]);
+    return mk(pick([randInt(2, 9), randInt(11, 99), randInt(11, 99)]), 0, qFor(qs, true), qs, 'wholeDivisor');
+  },
+  /* 12 / 0.3,  9 / 3.6,  45.98 / 12.4 */
+  tenths: function () {
+    var qs = pick([0, 0, 1]);
+    return mk(pick([randInt(2, 9), randInt(11, 99), randInt(11, 99)]), 1, qFor(qs, true), qs, 'tenths');
+  },
+  /* -12 / 0.04,  -80 / 0.16,  -1.625 / -0.25,  -6.601 / -3.22 */
+  hundredths: function () {
+    var qs = pick([0, 0, 1, 2]);
+    return mk(pick([randInt(2, 9), randInt(11, 99), randInt(11, 99), randInt(102, 999)]), 2, qFor(qs, true), qs, 'hundredths');
+  },
+  /* 0.35 / -0.005,  -0.504588 / 0.084 */
+  thousandths: function () {
+    var qs = pick([0, 1, 2, 3]);
+    return mk(pick([randInt(2, 9), randInt(11, 99), randInt(102, 999)]), 3, qFor(qs, false), qs, 'thousandths');
+  },
+  /* the leading-zero drills: 0.00042 / -0.006,  -0.00000006 / 0.00003 */
+  tinyZeros: function () {
+    var ds = randInt(2, 5);
+    var qs = Math.max(1, Math.min(pick([2, 2, 3, 3, 4]), 7 - ds));
+    return mk(randInt(2, 9), ds, pick([randInt(2, 9), randInt(2, 9), randInt(11, 99)]), qs, 'tinyZeros');
+  },
+  /* 2.05,  -13.0081  -- the quotient itself contains a zero, so the student
+     has to write a 0 in the answer and bring the next digit down */
+  quotientZeros: function () {
+    var ds = pick([0, 1, 1, 2]);
+    var dInt = pick([randInt(2, 9), randInt(2, 9), randInt(3, 9), randInt(11, 49)]);
+    var digits = zeroDigits(5);
+    var qs = pick([0, 1, 2, 2, 3]);
+    if (qs >= digits.length) qs = digits.length - 1;
+    return mk(dInt, ds, parseInt(digits, 10), qs, 'quotientZeros');
+  },
+  /* The same zero-in-the-answer trap, but the divisor is the three-digit one:
+     0.408 / 0.136 = 3.0... the student has to hold a zero in the quotient
+     while doing three-digit partial products. */
+  zeroBigDivisor: function () {
+    var ds = pick([1, 2, 2]);
+    var dInt = 100;
+    while (dInt % 10 === 0) dInt = randInt(102, 999);
+    var digits = zeroDigits(4);
+    var qs = pick([0, 0, 1, 2]);
+    if (qs >= digits.length) qs = digits.length - 1;
+    return mk(dInt, ds, parseInt(digits, 10), qs, 'zeroBigDivisor');
+  },
+  /* Zero in the answer where the divisor runs to thousandths, so the point
+     travels three places before the zero problem even starts. */
+  zeroThousandths: function () {
+    var ds = pick([2, 3, 3]);
+    var dInt = pick([randInt(2, 9), randInt(11, 99)]);
+    var digits = zeroDigits(5);
+    var qs = pick([1, 2, 2, 3]);
+    if (qs >= digits.length) qs = digits.length - 1;
+    return mk(dInt, ds, parseInt(digits, 10), qs, 'zeroThousandths');
+  },
+  /* 4.68 / 0.117,  91.2 / 1.52 -- the divisor becomes a THREE-DIGIT whole
+     number once the decimal point has been walked over, so every partial
+     product is a three-digit multiplication */
+  threeDigitDivisor: function () {
+    var ds = pick([1, 2, 2, 3]);
+    var dInt = 100;
+    /* a trailing zero would shorten the divisor back to two digits */
+    while (dInt % 10 === 0) dInt = randInt(102, 999);
+    var qs = pick([0, 0, 1, 1, 2]);
+    return mk(dInt, ds, qFor(qs, false), qs, 'threeDigitDivisor');
+  },
+  /* 73.65 / 15.2,  45.98 / 12.4 -- non-terminating, round to the hundredth */
+  rounding: function () {
+    var ds = pick([1, 1, 2]);
+    return {
+      divisorStr: insertDecimal(pick([randInt(11, 99), randInt(102, 999)]), ds),
+      dividendStr: insertDecimal(randInt(101, 9999), pick([1, 2])),
+      ds: ds,
+      family: 'rounding'
+    };
+  }
+};
+
+/* weights chosen to echo the mix of the reference set */
+var LEVEL_FAMILIES = {
+  easy:   ['tenths', 'tenths', 'tenths', 'wholeDivisor', 'hundredths'],
+  medium: ['hundredths', 'hundredths', 'hundredths', 'tenths', 'tenths', 'wholeDivisor', 'thousandths'],
+  hard:   ['thousandths', 'thousandths', 'tinyZeros', 'tinyZeros', 'rounding', 'rounding', 'hundredths'],
+  zeros:    ['quotientZeros'],
+  bigdiv:   ['threeDigitDivisor'],
+  bigzero:  ['zeroBigDivisor'],
+  hardzero: ['zeroThousandths'],
+  mixed:  ['hundredths', 'hundredths', 'hundredths', 'tenths', 'tenths', 'tenths',
+           'thousandths', 'thousandths', 'tinyZeros', 'tinyZeros', 'wholeDivisor',
+           'quotientZeros', 'quotientZeros', 'rounding']
+};
+
+/* the answer must have a zero that is neither the first nor the last digit,
+   which is what makes 2.05 and -13.0081 trip students up */
+var ZERO_FAMILIES = { quotientZeros: 1, zeroBigDivisor: 1, zeroThousandths: 1 };
+var ZERO_LEVELS   = { zeros: 1, bigzero: 1, hardzero: 1 };
+
+function hasInnerZero(answer) {
+  var core = answer.replace(/[-.]/g, '').replace(/^0+/, '');
+  return core.length > 2 && core.slice(1, -1).indexOf('0') >= 0;
+}
+
+function genCandidate(level) {
+  var fam = pick(LEVEL_FAMILIES[level] || LEVEL_FAMILIES.mixed);
+  var c = FAMILIES[fam]();
+  if (c.divisorStr === '1' || c.divisorStr === '0') return null;
+  if (decCount(c.divisorStr) !== c.ds) return null;      /* keeps each family true to its shape */
+  if (clean(c.dividendStr) === '0') return null;
+
+  var r = Math.random(), dividendNeg = false, divisorNeg = false;
+  if (r < 0.32) dividendNeg = true;
+  else if (r < 0.62) divisorNeg = true;
+  else if (r < 0.78) { dividendNeg = true; divisorNeg = true; }
+
+  c.dividendNeg = dividendNeg;
+  c.divisorNeg = divisorNeg;
+  return c;
+}
+
+function generate(level) {
+  var lv = (level === 'mixed' || !LEVEL_FAMILIES[level]) ? 'mixed' : level;
+  var pool = level === 'mixed' ? 'mixed' : lv;
+  for (var tries = 0; tries < 500; tries++) {
+    var c = genCandidate(pool);
+    if (!c) continue;
+    var p = buildProblem(c.dividendStr, c.divisorStr, c.dividendNeg, c.divisorNeg);
+    if (p.tooLong) continue;
+
+    var qv = Math.abs(parseFloat(p.answer));
+    var floor = (c.family === 'tinyZeros' || c.family === 'thousandths') ? 0.0001 : 0.1;
+    if (!(qv >= floor && qv < 100000)) continue;
+    if (p.maxCol > (level === 'easy' ? 9 : (ZERO_LEVELS[lv] || lv === 'bigdiv' ? 14 : 12))) continue;
+    if (p.finalGrid.length > 14) continue;   /* tall work shrinks every step of the problem */
+
+    var lo = level === 'easy' ? 5 : 8;
+    var hi = level === 'easy' ? 19 : (level === 'medium' ? 29 : (ZERO_LEVELS[lv] || lv === 'bigdiv' ? 42 : 35));
+    if (p.steps.length < lo || p.steps.length > hi) continue;
+
+    /* rounding only where it was asked for; everything else must come out exact */
+    if (p.rounded !== (c.family === 'rounding')) continue;
+
+    if (ZERO_FAMILIES[c.family]) {
+      if (!hasInnerZero(p.answer)) continue;
+      if (p.answer.replace(/[-.]/g, '').replace(/^0+/, '').length > 6) continue;
+    } else if (p.answer.replace(/[-.]/g, '').replace(/^0+/, '').length > 5) continue;
+
+    p.level = lv;
+    p.family = c.family;
+    return p;
+  }
+  /* safe fallbacks, one that matches the level's promise */
+  if (ZERO_LEVELS[lv]) {
+    /* still a zero in the answer, so the slot never quietly loses its skill */
+    var fb = (lv === 'bigzero')
+      ? buildProblem('21.32', '1.04', false, false)     /* 2132 / 104 = 20.5 */
+      : buildProblem('8.2', '4', false, false);         /* 8.2 / 4  = 2.05 */
+    fb.level = lv; fb.family = 'quotientZeros';
+    return fb;
+  }
+  var fb2 = buildProblem('12', '0.3', false, true);
+  fb2.level = lv; fb2.family = 'wholeDivisor';
+  return fb2;
+}
+
+/* ============================================================
+   Fractions -> decimals
+   ============================================================ */
+function gcdI(a, b){ while (b){ var t = a % b; a = b; b = t; } return a; }
+
+/* Long-divide n by d in advance so we know, before building any steps,
+   whether it stops and where the repeating block starts. */
+function expandFrac(n, d){
+  var digits = [], seen = {}, r = n % d, start = -1, guard = 0;
+  while (r !== 0 && guard++ < 64){
+    if (seen[r] !== undefined){ start = seen[r]; break; }
+    seen[r] = digits.length;
+    r *= 10;
+    digits.push(Math.floor(r / d));
+    r %= d;
+  }
+  return { digits: digits, repeatStart: start };
+}
+
+/* terminating fractions bucketed by how many places they run to (1-5),
+   plus repeating ones short enough to actually work by hand */
+var FRAC_TERM = { 2: [], 3: [], 4: [], 5: [] }, FRAC_REP = [];
+(function buildFracPool(){
+  for (var d = 2; d <= 40; d++){
+    for (var n = 1; n < d; n++){
+      if (gcdI(n, d) !== 1) continue;
+      var e = expandFrac(n, d);
+      if (e.repeatStart < 0){
+        var L = e.digits.length;
+        /* one place means no real division to do -- 1/10, 1/2, 3/5 are read-offs */
+        if (L >= 2 && L <= 5) FRAC_TERM[L].push({ n:n, d:d, digits:e.digits, repeatStart:-1, period:0 });
+      } else {
+        var prefix = e.repeatStart, period = e.digits.length - e.repeatStart;
+        if (period > 2 || prefix > 2) continue;          /* 1/7 and friends run far too long */
+        var shown = prefix + period * 2;                 /* two passes is enough to see it */
+        if (shown > 6) continue;
+        FRAC_REP.push({ n:n, d:d, digits:e.digits, repeatStart:prefix, period:period, shown:shown });
+      }
+    }
+  }
+})();
+
+function pickFraction(kind){
+  var wantRep = kind === 'repeat' || (kind !== 'term' && Math.random() < 0.38);
+  if (wantRep && FRAC_REP.length){
+    var r = Math.random(), wantP = r < 0.6 ? 1 : 2;
+    var pool = FRAC_REP.filter(function(f){ return f.period === wantP; });
+    if (!pool.length) pool = FRAC_REP;
+    return pick(pool);
+  }
+  /* a spread of 2- through 5-place answers, weighted to the middle */
+  var L = pick([2, 2, 2, 3, 3, 3, 3, 4, 4, 5, 5]);
+  var tp = FRAC_TERM[L];
+  while (!tp || !tp.length){ L = randInt(2, 5); tp = FRAC_TERM[L]; }
+  return pick(tp);
+}
+
+function generateFraction(level){
+  var kind = level === 'repeat' ? 'repeat' : (level === 'fracTerm' ? 'term' : 'mix');
+  for (var t = 0; t < 300; t++){
+    var f = pickFraction(kind);
+    var repeating = f.repeatStart >= 0;
+    var maxDec = repeating ? f.shown : f.digits.length;
+    var p = buildProblem(String(f.n), String(f.d), false, false, {
+      maxDec: maxDec,
+      frac: { n:f.n, d:f.d, digits:f.digits, repeatStart:f.repeatStart, period:f.period, repeating:repeating }
+    });
+    if (p.tooLong || p.steps.length > 34) continue;
+    if (p.steps.length < 9) continue;           /* anything shorter is not worth setting up */
+    if (p.finalGrid.length > 14) continue;      /* taller than this and the work has to shrink */
+    p.level = level;
+    p.family = repeating ? 'repeating' : 'terminating';
+    return p;
+  }
+  var fb = buildProblem('1', '3', false, false, {
+    maxDec: 2,
+    frac: { n:1, d:3, digits:[3], repeatStart:0, period:1, repeating:true }
+  });
+  fb.level = level; fb.family = 'repeating';
+  return fb;
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+var LEVEL_LABEL = { easy: 'Warm-up', medium: 'Standard', hard: 'Challenge',
+                    zeros: 'Zeros in the answer', mixed: 'Mixed',
+                    bigdiv: 'Three-digit divisor',
+                    bigzero: 'Three-digit divisor \u00b7 zero in the answer',
+                    hardzero: 'Thousandths \u00b7 zero in the answer',
+                    fracTerm: 'Fraction \u2192 decimal', repeat: 'Repeating decimal' };
+
+/* ============================================================
+   The round: 20 problems, one shape per slot, easy through hard.
+   No tabs -- every student walks the same spread, shuffled so the
+   order is never memorised. Weighted toward the middle, with a
+   handful of genuinely easy ones and a handful of genuinely hard.
+   ============================================================ */
+var TARGET = 13;
+/* The round is built in three phases rather than one flat shuffle, so the
+   heavy work can never land on a student who has not warmed up yet. Each
+   phase is shuffled on its own, so the order still changes every round --
+   but a three-digit divisor can never be problem 1. */
+function syllabus(){ var m = MODE(); return m.opening.concat(m.middle, m.closing); }
+
+function shuffleArr(a){
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+var roundPlan = [];
+function buildPlan(){
+  var m = MODE();
+  roundPlan = shuffleArr(m.opening.slice())
+      .concat(shuffleArr(m.middle.slice()), shuffleArr(m.closing.slice()));
+  /* open on a warm-up: nobody should meet a hard problem cold */
+  var i = roundPlan.indexOf('easy');
+  if (i > 0){ var t = roundPlan[0]; roundPlan[0] = roundPlan[i]; roundPlan[i] = t; }
+}
+function planFor(i){
+  if (!roundPlan.length) buildPlan();
+  return roundPlan[i % roundPlan.length];
+}
+
+var problem = null, stepIdx = 0, wrongCount = 0, solved = 0, streak = 0, missedThis = false;
+var successTimer = null, finished = false;
+var bestStreak = 0, cleanSolves = 0, endless = false, submitted = false;
+
+function el(id){ return document.getElementById(id); }
+
+function setProgress(frac){
+  var f = el('progressFill');
+  if (f) f.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
+}
+
+/* Every prompt in the four-step cycle is stamped with the name of the step it
+   belongs to, in its own colour: DIVIDE, MULTIPLY, SUBTRACT, BRING DOWN.
+   Set-up steps (placing the numbers, looping the decimal) carry no tag,
+   because they are not part of the cycle. */
+var TAG_LABEL = { divide: 'DIVIDE', multiply: 'MULTIPLY',
+                  subtract: 'SUBTRACT', bring: 'BRING DOWN' };
+
+function setPrompt(step, text){
+  var tag = step && step.tag && TAG_LABEL[step.tag];
+  el('promptText').innerHTML =
+    (tag ? '<span class="step-tag tag-' + step.tag + '">' + tag + '</span>' : '')
+    + '<span>' + esc(text) + '</span>';
+}
+
+function updateStats(){
+  /* streak and clean solves are still tracked for the spreadsheet,
+     but nothing about them is ever painted on the student's screen */
+  el('solvedCount').innerText = endless ? String(solved) : (solved + ' / ' + TARGET);
+  el('roundLabel').innerText = endless ? 'open practice' : 'mixed set of ' + TARGET;
+}
+
+/* Each problem comes from its slot in the round; the open practice that
+   follows a submission just draws from the same spread at random. */
+function makeProblem(){
+  var slot = demoForce || (endless ? pick(syllabus()) : planFor(solved));
+  if (slot === 'fracTerm' || slot === 'repeat') return generateFraction(slot);
+  return generate(slot);
+}
+
+function newProblem(){
+  clearTimeout(successTimer);
+  if (!endless && solved >= TARGET){ showSubmitCard(true); return; }
+  clearTimeout(estTimer);
+  barState = null;
+  estState = null;
+  vm = null;
+  problem = makeProblem();
+  resetScratch(problem.scaledDivisor);   /* the facts belong to this divisor only */
+  stepIdx = 0; wrongCount = 0; missedThis = false; finished = false;
+  el('problemIndicator').innerHTML = problem.headerHtml + '<span id="headerSign"></span>';
+  renderStep();
+  fitProblem();          /* one measurement, then the size holds all problem */
+}
+
+/* ---- grid rendering ---- */
+var CELL = 34;
+function renderGrid(rows){
+  var max = 0, r, k;
+  for (r = 0; r < rows.length; r++) for (k in rows[r].cells) max = Math.max(max, +k);
+  var html = '<table class="ld-table">';
+  for (r = 0; r < rows.length; r++){
+    var trCls = rows[r].line ? 'ld-line-row' : (rows[r].tall ? 'ld-tall' : '');
+    html += '<tr'+(trCls ? ' class="'+trCls+'"' : '')+'>';
+    var c = 0;
+    while (c <= max){
+      var cell = rows[r].cells[c];
+      if (!cell){ html += '<td'+(c===0?' class="ld-divisor"':'')+'></td>'; c++; continue; }
+      if (cell.line){ html += '<td><div class="ld-line"></div></td>'; c++; continue; }
+      if (cell.mark || cell.markInput){
+        var inner = cell.mark || '';
+        if (cell.markInput){
+          inner += '<input type="text" id="gridInput" class="mark-input" autocomplete="off" '
+                +  'inputmode="numeric" maxlength="'+cell.maxlen+'">';
+        }
+        html += '<td class="'+(cell.cls||'')+' ld-mark-cell">'
+             +  '<span class="ld-mark'+(cell.markLong?' long':'')+'">'+inner+'</span>'
+             +  '<span class="ld-digit'+(cell.struck?' struck':'')+'">'+cell.t+'</span></td>';
+        c++; continue;
+      }
+      if (cell.input){
+        var span = cell.span || 1;
+        var w = span * CELL - 6;
+        html += '<td colspan="'+span+'"><input type="text" id="gridInput" class="grid-input" autocomplete="off" '
+             +  'inputmode="decimal" maxlength="'+cell.maxlen+'" style="width:'+w+'px"></td>';
+        c += span; continue;
+      }
+      if (cell.bar !== undefined && cell.bar !== null){
+        html += '<td class="'+(cell.cls||'')+' barcell" data-bi="'+cell.bar+'">'
+             +  '<span class="qd">'+cell.t+'</span></td>';
+        c++; continue;
+      }
+      html += '<td class="'+(cell.cls||'')+'">'+cell.t+'</td>';
+      c++;
+    }
+    html += '</tr>';
+  }
+  return html + '</table>';
+}
+
+/* ============================================================
+   Sizing: measure the whole problem once, before it starts, and
+   hold that size for every step. Nothing resizes mid-solve.
+   ============================================================ */
+var MAX_UPSCALE = 3.6, MIN_DOWNSCALE = 0.85, FIT_SAFETY = 6, FIT_RESERVE = 44;
+var lockedScale = 1, lockedH = 0;
+
+/* the work area keeps the size we locked in; called after every render */
+function scaleToFit(){
+  var area = el('workArea');
+  if (!area) return;
+  area.style.transform = lockedScale === 1 ? '' : 'scale(' + lockedScale + ')';
+  area.style.height = lockedH ? lockedH + 'px' : '';
+}
+
+/* every layout this problem will ever show, so we can size for the biggest */
+function fitCandidates(){
+  var out = [];
+  problem.steps.forEach(function(s){
+    if (s.kind === 'place') out.push(setupTableHtml());
+    else if (s.kind === 'anim') out.push(s.html);
+  });
+  /* the finish screen is the tallest and widest grid state, so it stands in
+     for every ordinary step in between */
+  out.push(finishWorkHtml());
+  return out;
+}
+
+function fitProblem(){
+  var wrap = document.querySelector('.work-wrap');
+  var area = el('workArea'), meas = el('measureArea'), container = document.querySelector('.container');
+  if (!wrap || !area || !meas || !container || !problem) return;
+
+  var maxW = 0, maxH = 0;
+  fitCandidates().forEach(function(html){
+    meas.innerHTML = html;
+    maxW = Math.max(maxW, meas.scrollWidth);
+    maxH = Math.max(maxH, meas.scrollHeight);
+  });
+  meas.innerHTML = '';
+  if (!maxW || !maxH) return;
+
+  /* how much room is left once the work area takes none */
+  var prevH = area.style.height, prevT = area.style.transform;
+  area.style.height = '0px';
+  area.style.transform = '';
+  var bs = window.getComputedStyle(document.body);
+  var chrome = container.getBoundingClientRect().height
+             + (parseFloat(bs.paddingTop) || 0) + (parseFloat(bs.paddingBottom) || 0);
+  area.style.height = prevH; area.style.transform = prevT;
+
+  /* the stage already excludes the padding and the reserved side-work column */
+  var stage = el('workStage');
+  var availW;
+  if (stage && stage.clientWidth > 40) {
+    availW = stage.clientWidth;
+  } else {
+    var cs = window.getComputedStyle(wrap);
+    availW = wrap.clientWidth
+           - ((parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0));
+  }
+  /* FIT_RESERVE keeps room for a hint line to appear without pushing the
+     work off screen -- that room is set aside now, not taken later */
+  var availH = window.innerHeight - chrome - FIT_RESERVE - FIT_SAFETY;
+
+  var k = Math.min(availW / maxW, MAX_UPSCALE);
+  if (availH > 60) k = Math.min(k, availH / maxH);
+  if (k > 1) k = k * 0.99;
+  if (k < MIN_DOWNSCALE) k = MIN_DOWNSCALE;
+
+  lockedScale = k;
+  lockedH = Math.ceil(maxH * k) + 6;   /* a few px of slack for input boxes */
+  scaleToFit();
+}
+
+window.addEventListener('resize', fitProblem);
+window.addEventListener('orientationchange', function(){ setTimeout(fitProblem, 130); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitProblem(); });
+
+/* ============================================================
+   Step 0: drag / tap the numbers into the division house
+   ============================================================ */
+var placeTokens = [], placeSel = null, placeFill = { dividend: null, divisor: null }, placeLocked = false;
+
+function tokenVal(id){ for (var i=0;i<placeTokens.length;i++) if (placeTokens[i].id===id) return placeTokens[i].val; return null; }
+
+function setupTableHtml(){
+  return '<table class="ld-table setup-table"><tr>'
+    + '<td class="ld-divisor"><span class="slot" id="slotDivisor" data-slot="divisor">'
+    +   '<span class="slot-label">divisor</span></span></td>'
+    + '<td class="ld-house-top ld-house-left"><span class="slot" id="slotDividend" data-slot="dividend">'
+    +   '<span class="slot-label">dividend</span></span></td>'
+    + '</tr></table>';
+}
+
+function renderPlaceStep(step){
+  placeTokens = [{ id:0, val: step.dividend }, { id:1, val: step.divisor }];
+  placeFill = { dividend: null, divisor: null };
+  placeSel = null; placeLocked = false;
+
+  el('workArea').innerHTML = setupTableHtml();
+
+  setPrompt(step, step.prompt
+    + '  (drag from the problem above, or tap a number then tap a box)');
+  el('inputPanel').innerHTML = '<div class="feedback" id="feedback"></div>';
+
+  Array.prototype.forEach.call(document.querySelectorAll('#problemIndicator .dnum'), function(t){
+    t.classList.add('grabbable');
+    t.setAttribute('draggable', 'true');
+  });
+
+  wirePlace();
+  scaleToFit();
+}
+
+function wirePlace(){
+  var tokens = document.querySelectorAll('#problemIndicator .dnum');
+  Array.prototype.forEach.call(tokens, function(t){
+    var id = +t.dataset.id;
+    t.addEventListener('click', function(){ pickToken(id); });
+    t.addEventListener('dragstart', function(e){
+      if (placeLocked){ e.preventDefault(); return; }
+      e.dataTransfer.setData('text/plain', String(id));
+      e.dataTransfer.effectAllowed = 'move';
+      placeSel = id; paintTokens();
+    });
+    t.addEventListener('dragend', function(){ paintTokens(); });
+  });
+
+  var slots = document.querySelectorAll('.slot');
+  Array.prototype.forEach.call(slots, function(s){
+    var which = s.dataset.slot;
+    s.addEventListener('click', function(){ slotClick(which); });
+    s.addEventListener('dragover', function(e){ e.preventDefault(); s.classList.add('over'); });
+    s.addEventListener('dragleave', function(){ s.classList.remove('over'); });
+    s.addEventListener('drop', function(e){
+      e.preventDefault(); s.classList.remove('over');
+      if (placeLocked) return;
+      var id = parseInt(e.dataTransfer.getData('text/plain'), 10);
+      if (!isNaN(id)) assignSlot(which, id);
+    });
+  });
+}
+
+function pickToken(id){
+  if (placeLocked) return;
+  if (placeFill.dividend === id || placeFill.divisor === id) return;
+  placeSel = (placeSel === id) ? null : id;
+  paintTokens();
+}
+
+function slotClick(which){
+  if (placeLocked) return;
+  if (placeFill[which] !== null){          // tap a filled box to send it back
+    placeFill[which] = null;
+    paintAll();
+    return;
+  }
+  if (placeSel === null) return;
+  assignSlot(which, placeSel);
+}
+
+function assignSlot(which, id){
+  var other = which === 'dividend' ? 'divisor' : 'dividend';
+  if (placeFill[other] === id) placeFill[other] = null;
+  placeFill[which] = id;
+  placeSel = null;
+  paintAll();
+  if (placeFill.dividend !== null && placeFill.divisor !== null) checkPlacement();
+}
+
+function paintTokens(){
+  var tokens = document.querySelectorAll('#problemIndicator .dnum');
+  Array.prototype.forEach.call(tokens, function(t){
+    var id = +t.dataset.id;
+    var used = (placeFill.dividend === id || placeFill.divisor === id);
+    t.classList.toggle('used', used);
+    t.classList.toggle('sel', !used && placeSel === id);
+  });
+}
+
+function paintSlots(){
+  [['dividend','slotDividend'],['divisor','slotDivisor']].forEach(function(p){
+    var s = el(p[1]);
+    if (!s) return;
+    s.classList.remove('bad');
+    var id = placeFill[p[0]];
+    if (id === null){
+      s.classList.remove('filled');
+      s.innerHTML = '<span class="slot-label">' + p[0] + '</span>';
+    } else {
+      s.classList.add('filled');
+      s.textContent = minusify(tokenVal(id));
+    }
+  });
+}
+
+function paintAll(){ paintSlots(); paintTokens(); }
+
+function checkPlacement(){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  var gotDividend = tokenVal(placeFill.dividend);
+  var gotDivisor  = tokenVal(placeFill.divisor);
+
+  if (gotDividend === step.dividend && gotDivisor === step.divisor){
+    placeLocked = true;
+    fb.className = 'feedback success';
+    fb.innerText = 'Correct \u2014 the house is set up.';
+    Array.prototype.forEach.call(document.querySelectorAll('#problemIndicator .dnum'), function(t){
+      t.classList.remove('grabbable', 'sel', 'used');
+      t.removeAttribute('draggable');
+    });
+    successTimer = setTimeout(advance, 700);
+    return;
+  }
+
+  missedThis = true;
+  wrongCount++;
+  el('slotDividend').classList.add('bad');
+  el('slotDivisor').classList.add('bad');
+  fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+  fb.innerText = wrongCount >= 2
+    ? step.nudge
+    : 'Not quite \u2014 swap them. Which number is being split up, and which one is doing the splitting?';
+  successTimer = setTimeout(function(){
+    placeFill = { dividend: null, divisor: null };
+    placeSel = null;
+    paintAll();
+  }, 900);
+}
+
+/* ============================================================
+   Regrouping, written directly onto the division
+   ============================================================ */
+var padTasks = [], padIdx = 0, padMarks = {}, padDiff = {};
+
+function initPad(step){
+  padTasks = step.tasks;
+  padIdx = 0;
+  padMarks = {};
+  padDiff = {};
+}
+
+/* Build this step's grid: the snapshot, plus everything entered so far,
+   plus one input at the spot we are asking about right now. */
+function subGrid(){
+  var step = problem.steps[stepIdx];
+  var g = cloneRows(step.grid);
+  var task = padTasks[padIdx];
+  var col, cell;
+
+  function at(r, c){
+    while (g.length <= r) g.push({ line: false, cells: {} });
+    if (!g[r].cells[c]) g[r].cells[c] = { t: '' };
+    return g[r].cells[c];
+  }
+
+  /* regrouped values already written above their crossed-out digits */
+  for (col in padMarks){
+    cell = at(step.workRow, col);
+    cell.mark = padMarks[col].map(function(v, k, arr){
+      return '<span class="' + (k < arr.length - 1 ? 'old' : '') + '">' + v + '</span>';
+    }).join('');
+    cell.markLong = padMarks[col].join('').length > 2;
+    cell.struck = true;
+  }
+
+  /* difference digits already written under the line */
+  for (col in padDiff){
+    var drow = padDiff[col].row;
+    cell = at(drow, +col);
+    cell.t = String(padDiff[col].v);
+    cell.mark = null; cell.markInput = false; cell.input = false;
+  }
+
+  /* the active question */
+  if (task){
+    if (task.type === 'regroup'){
+      cell = at(task.row, task.col);
+      cell.markInput = true;
+      cell.maxlen = task.maxlen;
+      cell.struck = true;
+      if (!cell.mark) cell.mark = '';
+    } else {
+      cell = at(task.row, task.col);
+      cell.t = ''; cell.mark = null; cell.markInput = false;
+      cell.input = true; cell.span = 1; cell.maxlen = 1;
+    }
+  }
+  return g;
+}
+
+function renderSubStep(){
+  var step = problem.steps[stepIdx];
+  var task = padTasks[padIdx];
+  setPrompt(step, task ? task.prompt : step.prompt);
+  el('workArea').innerHTML = renderGrid(subGrid());
+  scaleToFit();
+  wire(el('gridInput'), checkPad);
+}
+
+function checkPad(val, force){
+  var v = val.trim(), fb = el('feedback');
+  var task = padTasks[padIdx];
+  if (!task) return;
+  clearTimeout(successTimer);
+  if (v === ''){ fb.innerText = ''; fb.className = 'feedback'; return; }
+
+  var target = String(task.value);
+
+  if (v === target){
+    if (task.type === 'regroup'){
+      if (!padMarks[task.col]) padMarks[task.col] = [];
+      padMarks[task.col].push(task.value);
+    } else {
+      padDiff[task.col] = { v: task.value, row: task.row };
+    }
+    padIdx++;
+    var done = padIdx >= padTasks.length;
+    renderSubStep();
+    fb = el('feedback');
+    if (done){
+      fb.className = 'feedback success';
+      fb.innerText = 'Correct!';
+      successTimer = setTimeout(advance, 620);
+    } else {
+      fb.innerText = ''; fb.className = 'feedback';
+    }
+    return;
+  }
+
+  if (v.length >= target.length || force){
+    missedThis = true;
+    wrongCount++;
+    fb.className = 'feedback error';
+    fb.innerText = task.wrong || 'Not quite \u2014 check that column again.';
+  } else {
+    fb.innerText = ''; fb.className = 'feedback';
+  }
+}
+
+/* ============================================================
+   The side work: a multiplication table for this divisor, built
+   one fact at a time by the student who needed it.
+
+   Nothing here is ever thrown away mid-problem -- a fact found on
+   the first quotient digit is still sitting there on the fourth,
+   which is exactly what the margin of a sheet of paper does.
+   ============================================================ */
+var scratch = { d: null, facts: {}, active: null, verdict: null, shown: false, enabled: false };
+
+function resetScratch(d){
+  /* single-digit divisor -> single-digit x single-digit, which is a recalled
+     fact, not something worth writing out. Same for a round divisor like 40:
+     every multiple of it is a times-table fact with a zero on the end. */
+  var useful = String(d).length > 1 && MODE().testEstimate && !mentalMult(d, 9);
+  scratch = { d: d, facts: {}, active: null, verdict: null, shown: false, enabled: useful };
+  var wrap = document.querySelector('.work-wrap');
+  if (wrap) wrap.classList.toggle('no-side', !useful);
+  renderScratch();
+}
+
+function renderScratch(){
+  var pad = el('scratchPad');
+  if (!pad) return;
+  var head = '<div class="scratch-head">side work</div>';
+
+  /* Before the first estimate the divisor may still have a decimal point in
+     it, and naming its whole-number form here would answer the looping
+     step for them. So the column stays blank until it is earned. */
+  if (!scratch.enabled){ pad.innerHTML = ''; return; }
+  if (!scratch.shown || scratch.d === null){ pad.innerHTML = head; return; }
+
+  var ns = Object.keys(scratch.facts).map(Number);
+  ns.sort(function(a, b){ return a - b; });
+
+  var html = head + vmultHtml() + '<div class="sc-list">';
+  if (!ns.length && !vm){
+    html += '<div class="sc-empty">multiples of ' + scratch.d + ' collect here as you find them</div>';
+  }
+  ns.forEach(function(n){
+    var on = (n === scratch.active);
+    var cls = 'sc-row' + (on ? ' on' : '') + (on && scratch.verdict ? ' v-' + scratch.verdict : '');
+    html += '<div class="' + cls + '">'
+         +  '<span class="sc-fact">' + scratch.d + ' \u00d7 ' + n + '</span>'
+         +  '<span class="sc-eq">=</span><span class="sc-val">' + scratch.facts[n] + '</span></div>';
+  });
+  pad.innerHTML = html + '</div>';
+}
+
+/* ============================================================
+   Estimate a quotient digit, then test it before it may stand
+   ============================================================ */
+/* ============================================================
+   The multiplication that tests a guess, written vertically.
+
+   One digit of the product per question, right to left, with a
+   carry box above the next column whenever one is owed -- and no
+   carry box at all when the arithmetic does not ask for one.
+   A one-digit multiplicand is a single known fact, so it gets one
+   box for the whole product instead of being pulled apart.
+   ============================================================ */
+function buildMultTasks(D, n){
+  var ds = String(D).split('').map(Number);
+  var m = ds.length;
+  var prod = String(D * n);
+  var maxLen = Math.max(prod.length, m);
+  var dcol = function(i){ return maxLen - (m - 1 - i); };
+
+  if (m === 1){
+    return { prod: prod, maxLen: maxLen, m: m, dcol: dcol, tasks: [{
+      type: 'span', col: 1, span: maxLen, value: prod, maxlen: prod.length,
+      prompt: 'Test that guess: what is ' + D + ' \u00d7 ' + n + '?',
+      wrong: function(v){
+        var num = parseInt(v, 10);
+        if (isNaN(num)) return 'Write the product as digits.';
+        return num > D * n
+          ? 'That is too big for ' + D + ' \u00d7 ' + n + '. Try again.'
+          : 'That is too small for ' + D + ' \u00d7 ' + n + '. Try again.';
+      }
+    }]};
+  }
+
+  var tasks = [], carry = 0;
+  for (var i = m - 1; i >= 0; i--){
+    var t = n * ds[i] + carry;
+    var digit = t % 10, out = Math.floor(t / 10);
+    var base = n + ' \u00d7 ' + ds[i] + (carry ? ' + ' + carry + ' carried' : '');
+    var here = placeOf(i, m);
+
+    if (i === 0){
+      /* the last column has nothing to its left to carry into, so the whole
+         answer is written out in one go rather than split into digit + carry */
+      if (t >= 10){
+        tasks.push({
+          type: 'span', col: dcol(0) - 1, span: 2, value: String(t), maxlen: String(t).length,
+          prompt: base + ' \u2014 there is nothing further left to carry into, so write the whole number here.',
+          wrong: 'Not quite \u2014 nothing carries out of the last column, so the whole answer to '
+               + base + ' is written here.'
+        });
+      } else {
+        tasks.push({
+          type: 'digit', col: dcol(0), value: t, maxlen: 1,
+          prompt: base + ' \u2014 what goes in the ' + here + ' column?',
+          wrong: 'Not quite \u2014 work out ' + base + ' again.'
+        });
+      }
+    } else if (out > 0){
+      /* carry first, then what stays behind: the order a hand writes it in */
+      tasks.push({
+        type: 'carry', col: dcol(i - 1), value: out, maxlen: 1,
+        prompt: base + ' \u2014 that goes past 9, so carry first. What goes in the box above the '
+              + placeOf(i - 1, m) + ' column?',
+        wrong: 'Not quite \u2014 you carry the tens digit of that answer, not the ones.'
+      });
+      tasks.push({
+        type: 'digit', col: dcol(i), value: digit, maxlen: 1,
+        prompt: 'Now write what stays behind in the ' + here + ' column.',
+        wrong: 'Not quite \u2014 that is the ones digit of ' + base + ', not the tens you just carried.'
+      });
+    } else {
+      tasks.push({
+        type: 'digit', col: dcol(i), value: digit, maxlen: 1,
+        prompt: base + ' \u2014 what goes in the ' + here + ' column?',
+        wrong: 'Not quite \u2014 work out ' + base + ' again.'
+      });
+    }
+    carry = out;
+  }
+  return { prod: prod, maxLen: maxLen, m: m, dcol: dcol, tasks: tasks };
+}
+
+var vm = null;
+var estState = null, estTimer = null;
+
+function startVMult(D, n){
+  var b = buildMultTasks(D, n);
+  vm = { D: D, n: n, prod: b.prod, maxLen: b.maxLen, m: b.m, dcol: b.dcol,
+         tasks: b.tasks, idx: 0, digits: {}, carries: {} };
+}
+
+function vmultHtml(){
+  if (!vm) return '';
+  var task = vm.tasks[vm.idx];
+  var maxLen = vm.maxLen, ds = String(vm.D).split(''), m = vm.m;
+  var c, html = '<div class="vmult"><table class="vm-table">';
+
+  /* carry row -- only ever holds boxes the arithmetic actually asked for */
+  html += '<tr class="vm-carry-row">';
+  for (c = 0; c <= maxLen; c++){
+    var inner = '';
+    if (task && task.type === 'carry' && task.col === c){
+      inner = '<input type="text" id="vmInput" class="vm-cinput" autocomplete="off" inputmode="numeric" maxlength="1">';
+    } else if (vm.carries[c] !== undefined){
+      inner = '<span class="vm-carry">' + vm.carries[c] + '</span>';
+    }
+    html += '<td>' + inner + '</td>';
+  }
+  html += '</tr>';
+
+  /* the multiplicand, right-aligned */
+  html += '<tr>';
+  for (c = 0; c <= maxLen; c++){
+    var di = c - (maxLen - (m - 1));
+    html += '<td>' + (di >= 0 && di < m ? ds[di] : '') + '</td>';
+  }
+  html += '</tr>';
+
+  /* the multiplier, with its sign out at the left */
+  html += '<tr>';
+  for (c = 0; c <= maxLen; c++){
+    html += '<td>' + (c === 0 ? '<span class="vm-sign">\u00d7</span>' : (c === maxLen ? vm.n : '')) + '</td>';
+  }
+  html += '</tr>';
+
+  html += '<tr class="vm-rule-row">';
+  for (c = 0; c <= maxLen; c++) html += '<td>' + (c > 0 ? '<span class="vm-rule"></span>' : '') + '</td>';
+  html += '</tr>';
+
+  /* the product being built */
+  html += '<tr>';
+  for (c = 0; c <= maxLen; c++){
+    if (task && task.type === 'span' && task.col === c){
+      html += '<td colspan="' + task.span + '">'
+           +  '<input type="text" id="vmInput" class="vm-input wide" autocomplete="off" inputmode="numeric" maxlength="'
+           +  task.maxlen + '"></td>';
+      c += task.span - 1;
+      continue;
+    }
+    if (task && task.type === 'digit' && task.col === c){
+      html += '<td><input type="text" id="vmInput" class="vm-input" autocomplete="off" inputmode="numeric" maxlength="1"></td>';
+      continue;
+    }
+    html += '<td>' + (vm.digits[c] !== undefined ? vm.digits[c] : '') + '</td>';
+  }
+  html += '</tr></table></div>';
+  return html;
+}
+
+function wireVM(){
+  var input = el('vmInput');
+  if (!input || !vm) return;
+  var task = vm.tasks[vm.idx];
+  if (!task) return;
+  var target = String(task.value);
+  input.addEventListener('input', function(){ checkVM(this, task, target, false); });
+  input.addEventListener('keypress', function(e){ if (e.key === 'Enter') checkVM(this, task, target, true); });
+  focusSoon(input, true);
+}
+
+function checkVM(input, task, target, force){
+  var v = input.value.trim();
+  input.classList.remove('bad');
+  if (v === ''){ setFb('feedback', ''); return; }
+
+  if (v === target){
+    if (task.type === 'carry') vm.carries[task.col] = task.value;
+    else if (task.type === 'span'){
+      String(task.value).split('').forEach(function(ch, k){ vm.digits[task.col + k] = ch; });
+    }
+    else vm.digits[task.col] = task.value;
+    vm.idx++;
+    if (vm.idx >= vm.tasks.length){ estJudge(vm.n, vm.D * vm.n, false); return; }
+    renderEstStep();
+    return;
+  }
+
+  if (v.length >= target.length || force){
+    missedThis = true;
+    wrongCount++;
+    input.classList.add('bad');
+    setFb('feedback error', typeof task.wrong === 'function' ? task.wrong(v) : task.wrong);
+    try { input.select(); } catch (e) {}
+  } else {
+    setFb('feedback', '');
+  }
+}
+
+function setFb(cls, txt){
+  var fb = el('feedback');
+  if (fb){ fb.className = cls; fb.innerText = txt; }
+}
+
+function focusSoon(input, scroll){
+  if (!input || demo.on) return;
+  setTimeout(function(){
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    if (scroll){ try { input.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+  }, 30);
+}
+
+function initEst(){
+  estState = { phase: 'guess', guess: null, warnedTwo: false };
+  vm = null;
+  scratch.shown = true;
+  scratch.active = null;
+  scratch.verdict = null;
+}
+
+function renderEstStep(){
+  var step = problem.steps[stepIdx];
+  var g = cloneRows(step.grid);
+  while (g.length <= 0) g.push({ line: false, cells: {} });
+  if (!g[0].cells[step.col]) g[0].cells[step.col] = { t: '' };
+  var cell = g[0].cells[step.col];
+
+  if (estState.phase === 'guess'){
+    cell.t = ''; cell.cls = ''; cell.input = true; cell.span = 1; cell.maxlen = 2;
+  } else {
+    cell.input = false;
+    cell.t = String(estState.guess);
+    cell.cls = (estState.phase === 'done') ? 'ld-set' : 'ld-try';
+  }
+
+  el('workArea').innerHTML = renderGrid(g);
+  scaleToFit();
+  renderScratch();
+
+  var panel = el('inputPanel');
+  if (estState.phase === 'guess'){
+    setPrompt(step, step.prompt);
+    panel.innerHTML = '<div class="feedback" id="feedback"></div>'
+                    + '<div class="tiny">one digit \u2014 press Enter to test it</div>';
+    wireEstGuess(el('gridInput'));
+  } else if (estState.phase === 'check'){
+    var t = vm ? vm.tasks[vm.idx] : null;
+    setPrompt(step, t ? t.prompt
+      : ('Test that guess: what is ' + step.divisor + ' \u00d7 ' + estState.guess + '?'));
+    panel.innerHTML = '<div class="feedback" id="feedback"></div>'
+                    + '<div class="tiny">work it out in the side column</div>';
+    wireVM();
+  } else {
+    setPrompt(step, step.prompt);
+    panel.innerHTML = '<div class="feedback" id="feedback"></div>';
+  }
+}
+
+function wireEstGuess(input){
+  if (!input) return;
+  var read = function(el2, force){
+    var v = el2.value.trim();
+    clearTimeout(estTimer);
+    if (v === ''){ setFb('feedback', ''); return; }
+    if (!/^\d+$/.test(v)){ setFb('feedback error', 'Write a single digit, 0 through 9.'); return; }
+    if (v.length >= 2){ estTooManyDigits(v); return; }
+    /* a short pause before committing, so a two-digit guess gets the chance
+       to arrive and be answered instead of being silently truncated */
+    if (force) estCommitGuess(v);
+    else estTimer = setTimeout(function(){ estCommitGuess(v); }, 500);
+  };
+  input.addEventListener('input', function(){ read(this, false); });
+  input.addEventListener('keypress', function(e){ if (e.key === 'Enter') read(this, true); });
+  focusSoon(input);
+}
+
+function estTooManyDigits(v){
+  var step = problem.steps[stepIdx];
+  if (!estState.warnedTwo){
+    estState.warnedTwo = true;
+    missedThis = true;
+    wrongCount++;
+  }
+  setFb('feedback error',
+    'Only one digit goes into the quotient at a time, and ' + v + ' is two. Ask how many single '
+    + step.divisor + 's fit inside ' + step.target + ' \u2014 whatever is left over gets carried on to the next digit.');
+  clearTimeout(estTimer);
+  if (demo.on) return;
+  estTimer = setTimeout(function(){
+    var gi = el('gridInput');
+    if (gi && estState && estState.phase === 'guess'){
+      gi.value = '';
+      try { gi.focus({ preventScroll: true }); } catch (e) { gi.focus(); }
+    }
+  }, 1600);
+}
+
+function estCommitGuess(v){
+  var step = problem.steps[stepIdx], D = step.divisor;
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 0 || n > 9) return;
+  estState.guess = n;
+
+  /* zero needs no multiplication, and a fact already on the pad is not
+     worth making them find twice */
+  if (n === 0){ scratch.active = null; scratch.verdict = null; estJudge(0, 0, false); return; }
+  scratch.active = n;
+  scratch.verdict = null;
+  if (!scratch.enabled){ scratch.active = null; estJudge(n, D * n, false); return; }
+  if (scratch.facts[n] !== undefined){ estJudge(n, scratch.facts[n], true); return; }
+  if (n < MODE().sideWorkMin || mentalMult(D, n)){ scratch.active = null; estJudge(n, D * n, false, true); return; }
+
+  estState.phase = 'check';
+  startVMult(D, n);
+  renderEstStep();
+}
+
+/* Too high, too low, or the one that fits -- decided against the number
+   actually sitting under the house, not against a stored answer key. */
+function estJudge(n, prod, known, noRecord){
+  var step = problem.steps[stepIdx], D = step.divisor, T = step.target;
+  var fact = (known ? 'You already have ' : '') + D + ' \u00d7 ' + n + ' = ' + prod;
+  clearTimeout(estTimer);
+  clearTimeout(successTimer);
+  vm = null;
+  /* only work the student actually wrote out belongs in the column */
+  if (n > 0 && scratch.enabled && !noRecord) scratch.facts[n] = prod;
+
+  if (prod > T){
+    missedThis = true; wrongCount++;
+    scratch.verdict = 'high';
+    estState.phase = 'guess'; estState.guess = null;
+    renderEstStep();
+    setFb('feedback error', fact + ', which is bigger than ' + T
+      + '. That is too high \u2014 rub it out and try a smaller digit.');
+    return;
+  }
+
+  if (T - prod >= D){
+    missedThis = true; wrongCount++;
+    scratch.verdict = 'low';
+    estState.phase = 'guess'; estState.guess = null;
+    renderEstStep();
+    setFb('feedback error', fact + ', and ' + T + ' \u2212 ' + prod + ' = ' + (T - prod)
+      + ' \u2014 still room for another ' + D + '. That is too low, so try a bigger digit.');
+    return;
+  }
+
+  scratch.verdict = 'fit';
+  estState.phase = 'done';
+  estState.guess = n;
+  renderEstStep();
+  setFb('feedback success', (n === 0
+      ? D + ' does not fit into ' + T + ' even once, so the digit is 0.'
+      : fact + ', and ' + T + ' \u2212 ' + prod + ' = ' + (T - prod)
+        + ', which is less than ' + D + '. So ' + n + ' is the digit.'));
+  successTimer = setTimeout(advance, n === 0 ? 900 : 1250);
+}
+
+/* ---- step rendering ---- */
+function renderStep(){
+  var step = problem.steps[stepIdx];
+  wrongCount = 0;
+  barState = null;
+  /* no "step 4 of 19" -- a long count is discouraging before they start */
+  el('stepCounter').innerText = LEVEL_LABEL[problem.level] || problem.level;
+  setProgress(stepIdx / problem.steps.length);
+
+  if (step.kind === 'place'){
+    setPrompt(step, step.prompt);
+    renderPlaceStep(step);
+    return;
+  }
+
+  if (step.kind === 'sub'){
+    el('inputPanel').innerHTML =
+      '<div class="feedback" id="feedback"></div>';
+    initPad(step);
+    renderSubStep();
+    return;
+  }
+
+  if (step.kind === 'estimate'){
+    initEst();
+    renderEstStep();
+    return;
+  }
+
+  if (step.kind === 'bar'){
+    renderBarStep(step);
+    return;
+  }
+
+  setPrompt(step, step.prompt);
+  el('workArea').innerHTML = step.html ? step.html : renderGrid(step.grid);
+  scaleToFit();
+
+  var panel = el('inputPanel');
+
+  if (step.kind === 'choice'){
+    panel.innerHTML =
+      '<div class="button-group">'
+      + '<button class="sign-btn sign-btn-pos" onclick="checkChoice(\'+\')">Positive (+)</button>'
+      + '<button class="sign-btn sign-btn-neg" onclick="checkChoice(\'-\')">Negative (\u2212)</button>'
+      + '</div><div class="feedback" id="feedback"></div>';
+    return;
+  }
+
+  if (step.kind === 'yesno'){
+    panel.innerHTML =
+      '<div class="button-group">'
+      + '<button class="sign-btn sign-btn-alt" onclick="checkYesNo(\'rep\')">' + step.yesLabel + '</button>'
+      + '<button class="sign-btn sign-btn-neutral" onclick="checkYesNo(\'end\')">' + step.noLabel + '</button>'
+      + '</div><div class="feedback" id="feedback"></div>';
+    return;
+  }
+
+  if (step.kind === 'pick2'){
+    /* both buttons carry the same weight -- one styled as the "live" colour
+       would be a tell, and students read colour before they read digits */
+    panel.innerHTML =
+      '<div class="button-group">'
+      + '<button class="sign-btn sign-btn-num" onclick="checkPick2(\'a\')">' + esc(step.options[0]) + '</button>'
+      + '<button class="sign-btn sign-btn-num" onclick="checkPick2(\'b\')">' + esc(step.options[1]) + '</button>'
+      + '</div><div class="feedback" id="feedback"></div>';
+    return;
+  }
+
+  if (step.kind === 'info'){
+    panel.innerHTML = '<div class="feedback" id="feedback"></div>';
+    successTimer = setTimeout(function(){ advance(); }, step.duration || 1100);
+    return;
+  }
+
+  if (step.kind === 'anim'){
+    panel.innerHTML = '<button class="ghost-btn" onclick="replayAnim()">Replay</button><div class="feedback" id="feedback"></div>';
+    successTimer = setTimeout(function(){ advance(); }, step.duration);
+    return;
+  }
+
+  if (step.kind === 'text'){
+    panel.innerHTML =
+      '<input type="text" id="generalInput" class="general-input" autocomplete="off" inputmode="decimal" placeholder="Answer">'
+      + '<div class="feedback" id="feedback"></div>';
+    wire(el('generalInput'));
+    return;
+  }
+
+  /* grid input */
+  panel.innerHTML = '<div class="feedback" id="feedback"></div>';
+  wire(el('gridInput'));
+}
+
+function replayAnim(){
+  clearTimeout(successTimer);
+  var step = problem.steps[stepIdx], area = el('workArea');
+  area.innerHTML = '';
+  void area.offsetWidth;            /* force the CSS animations to restart */
+  area.innerHTML = step.html;
+  scaleToFit();
+  successTimer = setTimeout(function(){ advance(); }, step.duration);
+}
+
+function wire(input, checker){
+  if (!input) return;
+  var check = checker || checkAnswer;
+  input.addEventListener('input', function(){ check(this.value, false); });
+  input.addEventListener('keypress', function(e){ if (e.key === 'Enter') check(this.value, true); });
+  if (demo.on) return;                      /* in demo mode Enter drives the demo */
+  /* preventScroll keeps the page from hopping as the input moves around */
+  setTimeout(function(){
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  }, 30);
+}
+
+/* Hints point at the method. They never hand over the number. */
+function showHint(){
+  var step = problem && problem.steps[stepIdx];
+  var fb = el('feedback');
+  if (!step || !fb) return;                 /* nothing to hint at on the finish screen */
+  var nudge = step.nudge;
+  if (step.kind === 'sub' && padTasks[padIdx] && padTasks[padIdx].type === 'digit'){
+    nudge = 'Subtract just this one column, using the boxed value above it if there is one.';
+  }
+  if (step.kind === 'estimate' && estState && estState.phase === 'check'){
+    var t = vm ? vm.tasks[vm.idx] : null;
+    nudge = (t && t.type === 'carry')
+      ? 'The number you just worked out went past 9. Carry its tens digit first, then write what stays behind.'
+      : (vm && vm.m === 1
+          ? 'Multiply ' + step.divisor + ' by ' + estState.guess + '.'
+          : 'Work one column at a time, right to left: multiply, write the ones digit below, and carry anything left over.');
+  }
+  fb.className = 'hint-line';
+  fb.innerText = nudge || 'Work one place value at a time, starting on the right.';
+}
+
+function checkChoice(sel){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  clearTimeout(successTimer);
+  if (sel === step.correct){
+    fb.className = 'feedback success';
+    fb.innerText = 'Correct!';
+    var hs = el('headerSign');
+    if (hs) hs.innerText = ' = ' + (sel === '-' ? '\u2212' : '+') + '\u2026';
+    successTimer = setTimeout(advance, 480);
+  } else {
+    missedThis = true;
+    wrongCount++;
+    fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+    fb.innerText = wrongCount >= 2
+      ? step.nudge
+      : 'Not quite \u2014 count the negative signs in the problem, then try the other button.';
+  }
+}
+
+function checkYesNo(sel){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  clearTimeout(successTimer);
+  if (sel === step.correct){
+    fb.className = 'feedback success';
+    fb.innerText = 'Correct!';
+    successTimer = setTimeout(advance, 520);
+  } else {
+    missedThis = true;
+    wrongCount++;
+    fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+    fb.innerText = wrongCount >= 2 ? step.nudge : step.wrongMsg;
+  }
+}
+
+function checkPick2(sel){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  clearTimeout(successTimer);
+  if (sel === step.correct){
+    fb.className = 'feedback success';
+    fb.innerText = 'Correct!';
+    successTimer = setTimeout(advance, 600);
+  } else {
+    missedThis = true;
+    wrongCount++;
+    fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+    fb.innerText = wrongCount >= 2 ? step.nudge : step.wrongMsg;
+  }
+}
+
+/* ============================================================
+   The repeating bar: drag across the digits that come back
+   ============================================================ */
+var barState = null;
+
+function renderBarStep(step){
+  setPrompt(step, step.prompt + '  (a single digit is a single tap)');
+  var g = cloneRows(step.grid);
+  step.cols.forEach(function(col, i){
+    if (g[0] && g[0].cells[col]) g[0].cells[col].bar = i;
+  });
+  el('workArea').innerHTML = renderGrid(g);
+  scaleToFit();
+  el('inputPanel').innerHTML = '<div class="feedback" id="feedback"></div>';
+
+  barState = { a: null, b: null, dragging: false, locked: false };
+}
+
+document.addEventListener('pointerdown', function(ev){
+  if (!barState || barState.locked) return;
+  var td = ev.target && ev.target.closest ? ev.target.closest('.barcell') : null;
+  if (!td) return;
+  ev.preventDefault();
+  barState.dragging = true;
+  barState.a = barState.b = +td.getAttribute('data-bi');
+  paintBar();
+});
+
+function barCells(){ return document.querySelectorAll('#workArea .barcell'); }
+
+function paintBar(){
+  if (!barState || barState.a === null) return;
+  var lo = Math.min(barState.a, barState.b), hi = Math.max(barState.a, barState.b);
+  Array.prototype.forEach.call(barCells(), function(td){
+    var i = +td.getAttribute('data-bi');
+    td.classList.toggle('sel', i >= lo && i <= hi);
+  });
+}
+
+function clearBar(){
+  Array.prototype.forEach.call(barCells(), function(td){ td.classList.remove('sel'); });
+  if (barState){ barState.a = barState.b = null; }
+}
+
+function commitBar(){
+  var step = problem.steps[stepIdx], fb = el('feedback');
+  var lo = Math.min(barState.a, barState.b), hi = Math.max(barState.a, barState.b);
+  var want0 = step.start, want1 = step.start + step.len - 1;
+  clearTimeout(successTimer);
+
+  if (lo === want0 && hi === want1){
+    barState.locked = true;
+    fb.className = 'feedback success';
+    fb.innerText = step.len === 1
+      ? 'That is it \u2014 one digit under the bar, repeating forever.'
+      : 'That is it \u2014 that block of ' + step.len + ' digits repeats forever.';
+    Array.prototype.forEach.call(barCells(), function(td){
+      var i = +td.getAttribute('data-bi');
+      td.classList.remove('sel');
+      if (i > hi) td.classList.add('vanish');          /* the extra copies are not written */
+      else if (i >= lo) td.classList.add('barred');
+    });
+    successTimer = setTimeout(advance, 1050);
+    return;
+  }
+
+  missedThis = true;
+  wrongCount++;
+  fb.className = wrongCount >= 2 ? 'hint-line' : 'feedback error';
+  if (wrongCount >= 2){
+    fb.innerText = step.nudge;
+  } else if (hi - lo + 1 > step.len){
+    fb.innerText = 'Too wide \u2014 you have barred more than one copy of the block. Bar the shortest block that keeps repeating.';
+  } else if (hi - lo + 1 < step.len){
+    fb.innerText = 'Too narrow \u2014 look at how many digits go by before the pattern starts over.';
+  } else {
+    fb.innerText = 'Right length, wrong place \u2014 start the bar at the first digit of the repeating block.';
+  }
+  successTimer = setTimeout(clearBar, 700);
+}
+
+document.addEventListener('pointermove', function(ev){
+  if (!barState || !barState.dragging) return;
+  ev.preventDefault();
+  var over = document.elementFromPoint(ev.clientX, ev.clientY);
+  var td = over && over.closest ? over.closest('.barcell') : null;
+  if (td){ barState.b = +td.getAttribute('data-bi'); paintBar(); }
+}, { passive: false });
+
+document.addEventListener('pointerup', function(){
+  if (!barState || !barState.dragging) return;
+  barState.dragging = false;
+  if (barState.a !== null) commitBar();
+});
+
+function checkAnswer(val, force){
+  var v = val.trim();
+  var fb = el('feedback');
+  clearTimeout(successTimer);
+  if (v === ''){ fb.innerText = ''; fb.className = 'feedback'; return; }
+
+  var step = problem.steps[stepIdx];
+  var targets = step.answers;
+  var maxLen = Math.max.apply(null, targets.map(function(a){ return a.length; }));
+
+  if (targets.indexOf(v) >= 0){
+    fb.className = 'feedback success';
+    fb.innerText = 'Correct!';
+    successTimer = setTimeout(advance, 420);
+    return;
+  }
+
+  if (v.length >= maxLen || force){
+    missedThis = true;
+    wrongCount++;
+    fb.className = 'feedback error';
+    fb.innerText = step.wrongMsg ? step.wrongMsg(v) : 'Not quite \u2014 try again.';
+  } else {
+    fb.innerText = '';
+    fb.className = 'feedback';
+  }
+}
+
+function advance(){
+  stepIdx++;
+  if (stepIdx >= problem.steps.length) finish();
+  else renderStep();
+}
+
+function finishWorkHtml(){
+  /* the answer is announced in the header, so the work area stays just the
+     work -- a second copy here would shrink every step of the problem */
+  return renderGrid(problem.finalGrid);
+}
+
+function finish(){
+  finished = true;
+  setProgress(1);
+  solved++;
+  if (!missedThis) cleanSolves++;
+  streak = missedThis ? 0 : streak + 1;
+  if (streak > bestStreak) bestStreak = streak;
+  updateStats();
+
+  var eq = problem.rounded ? ' \u2248 ' : ' = ';
+  var ansHtml = problem.answerHtml || minusify(problem.answer);
+  el('problemIndicator').innerHTML =
+      '<span class="frac-eq">' + problem.headerHtml + '<span class="op">' + eq + '</span>'
+      + '<span class="ans-final">' + ansHtml + '</span></span>';
+  el('stepCounter').innerText = missedThis ? 'Solved' : 'Solved with no mistakes';
+  el('promptText').innerText = missedThis ? '\ud83d\udc4f Finished!' : '\ud83c\udf89 Perfect run!';
+  el('workArea').innerHTML = finishWorkHtml();
+  scaleToFit();
+  var lastOne = (!endless && solved >= TARGET);
+  el('inputPanel').innerHTML =
+      '<button class="next-btn" onclick="newProblem()">'
+      + (lastOne ? 'Finish \u2014 enter your name' : 'Next problem') + '</button>'
+      + '<div class="tiny">or press Enter</div>';
+}
+
+/* ============================================================
+   Submitting the round
+   ============================================================ */
+var DRILL_NAME = 'Long Division';
+
+function showSubmitCard(completed){
+  clearTimeout(successTimer);
+  el('drillMain').style.display = 'none';
+  el('submitCard').style.display = 'block';
+
+  el('submitTitle').innerText = completed
+    ? 'Round complete \u2014 ' + solved + ' problems solved'
+    : solved + ' problems solved';
+
+  /* Only the problem count is shown here. Streak and clean solves still ride
+     along in the hidden form fields, so they land on the spreadsheet. */
+  el('recap').innerHTML = '<div>Problems solved<b>' + solved + '</b></div>';
+
+  el('formScore').value = solved;
+  try { window.scrollTo(0, 0); } catch (err) {}
+}
+
+function submitEarly(){
+  if (solved > 0) showSubmitCard(false);
+  else {
+    var fb = el('feedback');
+    if (fb){ fb.className = 'hint-line'; fb.innerText = 'Solve at least one problem first.'; }
+  }
+}
+
+function keepDrilling(){
+  endless = true;
+  el('submitCard').style.display = 'none';
+  el('drillMain').style.display = '';
+  updateStats();
+  newProblem();
+}
+
+function showSubmittedMessage(){
+  el('formFeedback').innerHTML =
+    '<span style="color:var(--ok);font-weight:700;">Successfully submitted! You may now close this page.</span>';
+  el('gform').style.display = 'none';
+}
+function onHiddenFrameLoad(){ if (submitted) showSubmittedMessage(); }
+
+/* ============================================================
+   The two name boxes get swapped constantly, so the form reads the
+   names back before it will send anything: a live panel while they
+   type, then a one-click confirm gate that has to be looked at.
+   ============================================================ */
+function esc(t){
+  return String(t).replace(/[&<>"]/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c];
+  });
+}
+
+function nameCheck(){
+  var ln = el('lastName').value.trim(), fn = el('firstName').value.trim();
+  var row = function(tag, val){
+    return '<div class="row"><span class="tag">' + tag + '</span>'
+         + '<span class="val' + (val ? '' : ' empty') + '">'
+         + (val ? esc(val) : '\u2014') + '</span></div>';
+  };
+  el('nameCheck').innerHTML =
+      row('Last name', ln)
+    + row('First name', fn)
+    + row('Roll call', (ln && fn) ? ln + ', ' + fn : '');
+}
+
+['lastName','firstName'].forEach(function(id){
+  el(id).addEventListener('input', nameCheck);
+});
+nameCheck();
+
+/* One press sends it. The live read-back panel above the button already shows
+   the roll-call order as they type, so the old confirm gate is gone.
+   Order: period, last name, first name, clean solves, longest streak. Rebuilt
+   from the separate fields each time, so a retry never stacks the text twice. */
+document.getElementById('gform').addEventListener('submit', function(){
+  var ln = el('lastName').value.trim(), fn = el('firstName').value.trim();
+
+  el('studentName').value =
+      'Period ' + el('studentPeriod').value.trim()
+    + ' \u2014 ' + ln
+    + ' \u2014 ' + fn
+    + ' \u2014 ' + cleanSolves + ' clean solves'
+    + ' \u2014 longest streak ' + bestStreak
+    + (demo.everUsed ? ' \u2014 DEMO MODE USED' : '')
+    + ' \u2014 ' + DRILL_NAME;
+  el('formScore').value = solved;
+  submitted = true;
+});
+
+/* ============================================================
+   Demo mode
+   ------------------------------------------------------------
+   For previewing a round, and for working a problem on the board
+   in front of a class. Every step is already recorded in the grid
+   the moment it is built, so "showing the answer" is just moving
+   to the next step -- nothing is faked and nothing is skipped.
+   Ctrl+Alt+D toggles it, or open the page with #demo on the URL.
+   ============================================================ */
+var demo = { on: false, auto: false, timer: null, everUsed: false, answeredAt: null };
+var demoWord = '';          /* rolling buffer for the typed "demo" shortcut */
+
+function demoBanner(){
+  var b = el('demoBar');
+  if (!b){
+    b = document.createElement('div');
+    b.id = 'demoBar';
+    b.className = 'demo-bar';
+    document.body.appendChild(b);
+  }
+  b.style.display = demo.on ? 'flex' : 'none';
+  if (!demo.on) return;
+  b.innerHTML =
+      '<span class="demo-flag">DEMO</span>'
+    + '<button class="demo-btn" onclick="demoStep()">Next step \u2192</button>'
+    + '<button class="demo-btn' + (demo.auto ? ' on' : '') + '" onclick="demoAuto()">'
+    + (demo.auto ? '\u25a0 Stop' : '\u25b6 Play') + '</button>'
+    + '<button class="demo-btn" onclick="demoSkip()">Skip problem</button>'
+    + '<button class="demo-btn" onclick="demoOff()">Exit demo</button>'
+    + (demoSlot >= 0
+        ? '<span class="demo-slot">shape ' + (demoSlot + 1) + ' of ' + roundPlan.length
+          + ' \u00b7 ' + (LEVEL_LABEL[roundPlan[demoSlot]] || roundPlan[demoSlot]) + '</span>'
+        : '')
+    + '<span class="demo-keys">Enter = next step \u00b7 P = play/stop \u00b7 N = skip \u00b7 type <b>demo</b> to exit</span>';
+}
+
+function demoOn(){
+  if (demo.on) return;
+  demo.on = true; demo.everUsed = true;
+  document.body.classList.add('demo-on');
+  try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  demoBanner();
+}
+
+function demoOff(){
+  demo.on = false;
+  demoStopAuto();
+  document.body.classList.remove('demo-on');
+  demoBanner();
+  if (problem && !finished) renderStep();     /* hand the input back to the student */
+}
+
+function demoStopAuto(){
+  demo.auto = false;
+  clearTimeout(demo.timer);
+  demo.timer = null;
+}
+
+function demoAuto(){
+  if (demo.auto){ demoStopAuto(); demoBanner(); return; }
+  demo.auto = true;
+  demoBanner();
+  demoTick();
+}
+
+function demoTick(){
+  if (!demo.auto || !demo.on) return;
+  demoStep();
+  /* single boxes in the side column go by quickly; whole steps get long
+     enough to read, and a finished problem gets a beat before the next one */
+  var wait = finished ? 1900 : (demoMidMult() ? 620 : 1150);
+  demo.timer = setTimeout(demoTick, wait);
+}
+
+/* The three button steps -- sign, stop-or-repeat, and rounding -- do real
+   work in their handlers: the sign step writes the sign into the header, and
+   all of them mark the answer. Skipping straight past them meant the demo
+   asked a question and then showed nothing, so instead the demo presses the
+   right button and waits. The next press moves on. */
+function demoAnswerButtons(step){
+  var fn, val, idx;
+  if (step.kind === 'choice'){ fn = checkChoice;  val = step.correct; idx = (val === '-')   ? 1 : 0; }
+  else if (step.kind === 'yesno'){ fn = checkYesNo; val = step.correct; idx = (val === 'rep') ? 0 : 1; }
+  else if (step.kind === 'pick2'){ fn = checkPick2; val = step.correct; idx = (val === 'a')   ? 0 : 1; }
+  else return false;
+
+  if (demo.answeredAt === stepIdx) return false;     /* already shown -- let it advance */
+
+  fn(val);
+  clearTimeout(successTimer);                        /* the demo decides when to move on */
+  demo.answeredAt = stepIdx;
+  var btns = document.querySelectorAll('#inputPanel .sign-btn');
+  if (btns[idx]) btns[idx].classList.add('demo-picked');
+  return true;
+}
+
+/* One step forward. Most steps are already written into the grid the moment
+   they were built, so moving on is all that is needed. The estimate step is
+   the exception: it is really three things -- write a guess in the answer,
+   prove it in the side column, then accept it -- so the demo walks those
+   the same way a student would, and the side multiplication gets built on
+   screen one digit and one carry at a time. */
+function demoStep(){
+  if (!demo.on || !problem) return;
+  clearTimeout(successTimer);
+  clearTimeout(estTimer);
+
+  if (finished){ demo.answeredAt = null; newProblem(); return; }
+
+  var step = problem.steps[stepIdx];
+
+  if (step && demoAnswerButtons(step)) return;
+
+  if (step && step.kind === 'estimate' && estState){
+    /* 1. write the digit into the answer */
+    if (estState.phase === 'guess'){
+      estCommitGuess(String(step.correct));
+      clearTimeout(successTimer);
+      return;
+    }
+
+    /* 2. fill in the next box of the side multiplication */
+    if (estState.phase === 'check' && vm){
+      var task = vm.tasks[vm.idx];
+      if (task){
+        if (task.type === 'carry'){
+          vm.carries[task.col] = task.value;
+        } else if (task.type === 'span'){
+          String(task.value).split('').forEach(function (ch, k){ vm.digits[task.col + k] = ch; });
+        } else {
+          vm.digits[task.col] = task.value;
+        }
+        vm.idx++;
+        if (vm.idx >= vm.tasks.length){
+          estJudge(vm.n, vm.D * vm.n, false);
+          clearTimeout(successTimer);
+        } else {
+          renderEstStep();
+        }
+        return;
+      }
+    }
+    /* 3. phase 'done': the digit is settled, so fall through and move on */
+  }
+
+  vm = null;
+  estState = null;
+  barState = null;
+  demo.answeredAt = null;
+  advance();
+}
+
+/* True while the side multiplication is part-built, so autoplay can run
+   through its boxes faster than it steps between whole steps. */
+function demoMidMult(){
+  return !!(vm && estState && estState.phase === 'check');
+}
+
+/* Jump to the next shape in the round. Walking the slots in order is the
+   point: it lets the whole round be flipped through in a minute to see what
+   the thirteen problems actually look like, instead of re-rolling slot one. */
+var demoSlot = -1, demoForce = null;
+function demoSkip(){
+  clearTimeout(successTimer);
+  clearTimeout(estTimer);
+  finished = false;
+  if (!roundPlan.length) buildPlan();
+  demo.answeredAt = null;
+  demoSlot = (demoSlot + 1) % roundPlan.length;
+  demoForce = roundPlan[demoSlot];
+  newProblem();
+  demoForce = null;
+  demoBanner();
+}
+
+function demoToggle(){ demo.on ? demoOff() : demoOn(); }
+
+/* #demo on the URL. Checked at load, and again if the hash changes, because
+   typing #demo onto an already-open page does not reload it -- the browser
+   just moves the anchor, and without this the page would sit there doing
+   nothing. Removing the hash turns demo mode back off. */
+function demoCheckUrl(){
+  if (/(^|[?#&])demo\b/.test(location.hash + location.search)) demoOn();
+  else if (demo.on && !location.hash) demoOff();
+}
+window.addEventListener('hashchange', demoCheckUrl);
+demoCheckUrl();
+
+
+document.addEventListener('keydown', function(e){
+  var onForm = el('submitCard').style.display === 'block';
+
+  /* Control+Option+D (Control+Alt+D on Windows).
+     e.code is the physical key, which is what we want here: on a Mac,
+     holding Option turns D into the character 'd-bar', so checking e.key
+     would never match. Command+Option+D is deliberately NOT accepted --
+     macOS keeps that one for hiding the Dock. */
+  if (e.ctrlKey && e.altKey && (e.code === 'KeyD' || e.key === 'd' || e.key === 'D')){
+    e.preventDefault(); demoToggle(); return;
+  }
+
+  /* Failing all that, just type the word demo. No modifiers, nothing for a
+     keyboard layout to mangle. Typing it again turns demo mode back off.
+     Ignored while an answer box has focus, so it can never be triggered by a
+     student typing into a step. */
+  var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (!onForm && !typing && e.code && e.code.indexOf('Key') === 0
+      && !e.ctrlKey && !e.metaKey && !e.altKey){
+    demoWord = (demoWord + e.code.slice(3)).slice(-4).toUpperCase();
+    if (demoWord === 'DEMO'){ demoWord = ''; e.preventDefault(); demoToggle(); return; }
+  }
+
+  if (demo.on && !onForm){
+    if (e.key === 'Enter' || e.key === ' '){
+      e.preventDefault(); demoStopAuto(); demoBanner(); demoStep(); return;
+    }
+    if (e.key === 'p' || e.key === 'P'){ e.preventDefault(); demoAuto(); return; }
+    if (e.key === 'n' || e.key === 'N'){
+      e.preventDefault(); demoStopAuto(); demoBanner(); demoSkip(); return;
+    }
+  }
+
+  if (e.key !== 'Enter' || !finished) return;
+  if (onForm) return;
+  e.preventDefault(); newProblem();
+});
+
+buildPlan();
+updateStats();
+newProblem();
+</script>
+</body>
+</html>
